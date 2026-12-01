@@ -1,0 +1,15 @@
+ACCOUNTS ONLY (start here, free, no card needed)
+1. Go to console.firebase.google.com > Add project. Name it, turn Google Analytics OFF.
+2. Build > Authentication > Get started > Sign-in method > Email/Password > Enable > Save.
+3. Build > Firestore Database > Create database > production mode > region asia-south1 (Mumbai) if offered.
+   Then open the Rules tab, delete what is there, paste the contents of firestore.rules (this folder), Publish.
+4. Project settings (gear) > General > Your apps > Web (</>) > register an app > copy the firebaseConfig.
+5. Put it in console/games.json like this (replace "firebase": null):
+   "firebase": { "apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..." }
+   This config is not a secret. The rules in step 3 are what protect your data.
+6. Host the console folder (Accounts do not work from a plain file). Easiest: app.netlify.com/drop, drag the
+   console folder in, sign up free to keep the site. You get an address like something.netlify.app.
+7. Firebase > Authentication > Settings > Authorized domains > Add domain > paste that address (without https://).
+8. Test: open the address, Sign in > Create account, check your inbox to verify, log in.
+   Add a game in the Store, then sign in on a second phone: your library and play time should follow you.
+To update later: change files, drag the folder to Netlify again (or connect it to GitHub).
