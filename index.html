@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="theme-color" content="#000104">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Encounter</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -151,6 +151,7 @@ async function loadManifest(manual){
   $("brand").textContent=M.name;$("bname").textContent=M.name;if(M.logo){const l=$("blogo");l.onerror=()=>{l.hidden=true};l.onload=()=>{$("bname").hidden=true};l.src=window.EMBED&&EMBED.files[M.logo]?EMBED.files[M.logo]:M.logo;l.hidden=false}document.title=M.name;
   $("ver").textContent="Build "+M.build+(window.EMBED?" · standalone":online?" · online":" · offline");
   buildItems();
+  if(online)fixPaths().then(c=>{if(c){SV("manifest",M);buildItems()}});
   if(!authInit.d){authInit.d=1;authInit()}
   const prev=LS("build",null);
   if(online&&prev!==null&&prev!==M.build)toast("Updated to build "+M.build);
@@ -158,8 +159,18 @@ async function loadManifest(manual){
   if(online)SV("build",M.build);
   if(online&&"caches"in window) precache();
 }
+async function fixPaths(){
+  if(window.EMBED||!/^https?:$/.test(location.protocol))return false;
+  const has=async u=>{try{return(await fetch(u,{method:"HEAD",cache:"no-store"})).ok}catch{return null}};
+  let changed=false;
+  await Promise.all(M.games.flatMap(g=>["url","cover"].map(async k=>{
+    const v=g[k];if(!v||g.external||/^https?:/i.test(v)||v.indexOf("/")<0)return;
+    if(await has(v)===false){const f=v.split("/").pop();if(await has(f)){g[k]=f;changed=true}}
+  })));
+  return changed;
+}
 async function precache(){
-  const urls=[M.logo,"index.html","sw.js","games.json","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png",...M.games.flatMap(g=>[g.url,g.cover])].filter(Boolean);
+  const urls=[M.logo,"index.html","sw.js","games.json","manifest.webmanifest","icon-192.png","icon-512.png",...M.games.flatMap(g=>[g.url,g.cover])].filter(Boolean);
   try{const c=await caches.open("console-v1");
     await Promise.all(urls.map(u=>fetch(u,{cache:"no-store"}).then(r=>r.ok&&c.put(u,r)).catch(()=>{})));
   }catch{}

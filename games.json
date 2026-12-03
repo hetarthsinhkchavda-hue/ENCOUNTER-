@@ -1,6 +1,6 @@
 {
   "name": "Encounter",
-  "build": 16,
+  "build": 17,
   "games": [
     {
       "id": "drift-king",
@@ -8,8 +8,8 @@
       "tagline": "Slide through mountain roads in low-poly cars.",
       "genre": "Racing",
       "players": "1 to 7 players",
-      "url": "games/drift-king.html",
-      "cover": "covers/drift-king.png",
+      "url": "drift-king.html",
+      "cover": "drift-king.png",
       "glow": "#ff8a3d",
       "price": 0
     },
@@ -19,20 +19,10 @@
       "tagline": "Fast first-person shooter with bots and online play.",
       "genre": "Shooter",
       "players": "1 to 7 players",
-      "url": "games/low-poly-strike.html",
-      "cover": "covers/low-poly-strike.jpg",
+      "url": "low-poly-strike.html",
+      "cover": "low-poly-strike.jpg",
       "glow": "#4ade80",
       "price": 0
-    },
-    {
-      "id": "luanti",
-      "name": "Luanti",
-      "tagline": "Free, open-source block sandbox. Build, explore, play with friends.",
-      "genre": "Sandbox",
-      "players": "1+ players",
-      "type": "link",
-      "launchUrl": "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=net.minetest.minetest;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dnet.minetest.minetest;end",
-      "glow": "#59c36a"
     }
   ],
   "firebase": null,
