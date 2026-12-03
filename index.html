@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#031a24">
+<meta name="theme-color" content="#000104">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -64,7 +64,8 @@ footer b{display:inline-block;min-width:22px;text-align:center;background:var(--
 .rail.intro .tile{animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*70ms)}
 .info>*{animation:slide .35s both}
 .btn:focus-visible,.play:focus-visible{outline:none;background:var(--mint)}.btn.alt:focus-visible{background:#18627a;color:var(--text)}
-#boot{position:fixed;inset:0;z-index:60;background:var(--ink);display:grid;place-items:center;transition:opacity .5s}
+#boot{position:fixed;inset:0;z-index:60;background:#000104;display:grid;place-items:center;transition:opacity .5s}
+.bw{display:grid;justify-items:center;gap:14px}#blogo{width:min(88vh,88vw);height:auto;mix-blend-mode:screen;animation:bootin 1.2s ease both}
 #boot.out{opacity:0;pointer-events:none}
 #bname{font:italic 700 clamp(28px,14vh,72px) 'Chakra Petch',sans-serif;text-transform:uppercase;letter-spacing:.08em;position:relative;animation:bootin 1.2s ease both;text-shadow:0 0 30px var(--amber)}
 #bname::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-10px;height:3px;background:var(--amber);box-shadow:0 0 16px var(--amber);transform-origin:left;animation:bar 1.2s .3s ease both}
@@ -88,6 +89,9 @@ html.lite #hero.in{animation:none;opacity:.8}
 html.lite .sheet{backdrop-filter:none;-webkit-backdrop-filter:none;background:#0b2c3a}
 html.lite .tile.sel{animation:none;box-shadow:0 0 0 3px var(--text)}
 html.lite .rail.intro .tile,html.lite .info>*{animation:none}
+.rules{margin:0;padding-left:18px;font-size:13px;color:var(--mute);display:grid;gap:5px}
+.sheet label.ck{display:flex;gap:8px;align-items:flex-start;color:var(--text)}
+.mut{color:var(--mute);font-size:13px}.msg{color:var(--amber);font-size:13px;min-height:1em}
 </style>
 </head>
 <body>
@@ -112,7 +116,21 @@ html.lite .rail.intro .tile,html.lite .info>*{animation:none}
 <label class="f">Password (6+ characters)<input type="password" id="apw" autocomplete="current-password"></label>
 <div id="amsg" role="alert"></div>
 <div class="row"><button class="btn" id="ain">Log in</button><button class="btn alt" id="aup">Create account</button><button class="btn alt" id="afor">Forgot password?</button><button class="btn alt" id="aresend">Resend verification email</button><button class="btn alt" id="aout">Log out</button><button class="btn alt" id="aclose">Close</button></div></div></div>
-<div id="toast" role="status"></div><div id="dim"></div><div id="boot"><div id="bname">Encounter</div></div>
+<div class="ov" id="create"><div class="sheet wide" role="dialog" aria-label="Publish your game"><h2>Publish your game</h2>
+<p class="mut" id="crintro"></p><ul class="rules" id="crules"></ul>
+<label>Game name<input type="text" id="cgame" maxlength="40"></label>
+<label>One-line description<input type="text" id="cdesc" maxlength="90"></label>
+<label>Genre<input type="text" id="cgenre" maxlength="24" placeholder="Racing, Puzzle, Shooter"></label>
+<label>Your name or studio<input type="text" id="cby" maxlength="30"></label>
+<label>Contact email<input type="email" id="cmail"></label>
+<label>Link where we can play your game (https)<input type="text" id="clink"></label>
+<label>Payment receipt number<input type="text" id="creceipt" maxlength="60"></label>
+<label class="ck"><input type="checkbox" id="ck1"> I made this game and own everything in it</label>
+<label class="ck"><input type="checkbox" id="ck2"> It is not a copy of another game’s code, art or ideas</label>
+<label class="ck"><input type="checkbox" id="ck3"> I accept the rules above</label>
+<div class="msg" id="crmsg" role="alert"></div>
+<div class="row"><button class="btn" id="crpay">Pay fee</button><button class="btn" id="crsend">Send for review</button><button class="btn alt" id="crclose">Close</button></div></div></div>
+<div id="toast" role="status"></div><div id="dim"></div><div id="boot"><div class="bw"><img id="blogo" alt="" hidden><div id="bname">Encounter</div></div></div>
 <div id="player"><button id="exit">Back to home</button><iframe id="frame" allow="gamepad; fullscreen; autoplay" title="Game"></iframe></div>
 
 <script>
@@ -130,7 +148,7 @@ async function loadManifest(manual){
   if(window.EMBED)M=EMBED.manifest;
   else try{const r=await fetch("games.json",{cache:"no-store"});if(!r.ok)throw 0;M=await r.json();SV("manifest",M);online=true}
   catch{const c=LS("manifest",null);if(c)M=c;else toast("Can’t load games.json. Open this through a web server, not as a plain file.")}
-  $("brand").textContent=M.name;$("bname").textContent=M.name;document.title=M.name;
+  $("brand").textContent=M.name;$("bname").textContent=M.name;if(M.logo){const l=$("blogo");l.onerror=()=>{l.hidden=true};l.onload=()=>{$("bname").hidden=true};l.src=window.EMBED&&EMBED.files[M.logo]?EMBED.files[M.logo]:M.logo;l.hidden=false}document.title=M.name;
   $("ver").textContent="Build "+M.build+(window.EMBED?" · standalone":online?" · online":" · offline");
   buildItems();
   if(!authInit.d){authInit.d=1;authInit()}
@@ -141,7 +159,7 @@ async function loadManifest(manual){
   if(online&&"caches"in window) precache();
 }
 async function precache(){
-  const urls=["index.html","sw.js","games.json","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png",...M.games.flatMap(g=>[g.url,g.cover])].filter(Boolean);
+  const urls=[M.logo,"index.html","sw.js","games.json","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png",...M.games.flatMap(g=>[g.url,g.cover])].filter(Boolean);
   try{const c=await caches.open("console-v1");
     await Promise.all(urls.map(u=>fetch(u,{cache:"no-store"}).then(r=>r.ok&&c.put(u,r)).catch(()=>{})));
   }catch{}
@@ -151,9 +169,9 @@ function render(){
   rail.innerHTML="";if(!render.d){render.d=1;rail.classList.add("intro");setTimeout(()=>rail.classList.remove("intro"),1200)}
   items.forEach((g,i)=>{
     const t=document.createElement("button");
-    t.className="tile"+(g.settings||g.store?" gear":"");t.setAttribute("role","option");t.setAttribute("aria-label",g.name);t.style.setProperty("--i",i);
+    t.className="tile"+(g.settings||g.store||g.create?" gear":"");t.setAttribute("role","option");t.setAttribute("aria-label",g.name);t.style.setProperty("--i",i);
     t.style.setProperty("--c",g.glow||"#194153");
-    t.innerHTML=(g.settings?"⚙":g.store?"🛒":(g.cover?`<img src="${window.EMBED?EMBED.files[g.cover]:g.cover}" alt="" onerror="this.remove()">`:""))+`<span class="name">${g.name}</span>`;
+    t.innerHTML=(g.settings?"⚙":g.store?"🛒":g.create?"🛠":(g.cover?`<img src="${esc(window.EMBED?EMBED.files[g.cover]:g.cover)}" alt="" onerror="this.remove()">`:""))+`<span class="name">${esc(g.name)}</span>`;
     t.onclick=()=>sel===i?act():select(i);
     rail.appendChild(t);
   });
@@ -165,14 +183,14 @@ function select(i,quiet){
   rail.children[sel]&&rail.children[sel].scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
   const g=items[sel]; if(!g)return;
   const h=$("hero");h.classList.remove("in");
-  if(g.cover){h.style.backgroundImage='url("'+(window.EMBED?EMBED.files[g.cover]:g.cover)+'")';void h.offsetWidth;h.classList.add("in")}
+  if(g.cover){h.style.backgroundImage='url("'+String(window.EMBED?EMBED.files[g.cover]:g.cover).replace(/"/g,"%22")+'")';void h.offsetWidth;h.classList.add("in")}
   document.documentElement.style.setProperty("--glow",g.glow||"#6cc8ec");
-  const sp=g.settings||g.store,played=sp?"":fmt(LS("time",{})[g.id]||0);
-  $("info").innerHTML=`<h1>${g.name}</h1><p>${g.tagline}</p><div class="meta"><button class="play" id="go">${sp?"Open":"Play"}</button>`+(sp?"":`<span class="chip">${g.genre}</span><span class="chip">${g.players}</span>`)+(played?`<span class="chip">${played}</span>`:"")+`</div>`;
+  const sp=g.settings||g.store||g.create,played=sp?"":fmt(plays(g));
+  $("info").innerHTML=`<h1>${esc(g.name)}</h1><p>${esc(g.tagline)}</p><div class="meta"><button class="play" id="go">${sp?"Open":"Play"}</button>`+(sp?"":`<span class="chip">${esc(g.genre)}</span><span class="chip">${esc(g.players)}</span>${g.by?`<span class="chip">by ${esc(g.by)}</span>`:""}`)+(played?`<span class="chip">${played}</span>`:"")+`</div>`;
   $("go").onclick=act;
 }
-function act(){ok();items[sel]&&(items[sel].settings?openSettings():items[sel].store?openStore():launch())}
-async function src(u){if(!window.EMBED)return u;const b=atob(EMBED.files[u]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return URL.createObjectURL(new Blob([a],{type:"text/html"}))}
+function act(){ok();items[sel]&&(items[sel].settings?openSettings():items[sel].store?openStore():items[sel].create?openCreate():launch())}
+async function src(u){if(!window.EMBED||!EMBED.files[u])return u;const b=atob(EMBED.files[u]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return URL.createObjectURL(new Blob([a],{type:"text/html"}))}
 async function launch(){
   const g=items[sel];if(playing)return;
   if(g.type==="link"){
@@ -191,7 +209,16 @@ async function launch(){
   }
   if(!g.url)return toast(g.name+" has no file linked in games.json.");
   playing=g;started=Date.now();
-  $("frame").src=await src(g.url);$("player").classList.add("on");$("frame").focus();
+  let u=g.url;const fr=$("frame");
+  if(g.external){
+    try{
+      const o=new URL(g.url,location.href);
+      if(o.origin===location.origin||!(o.protocol==="https:"||(location.hostname==="localhost"&&o.hostname==="localhost"))){playing=null;return toast("Blocked: creator games must be on a separate https address.")}
+      u=o.href;
+    }catch{playing=null;return toast("This game has a bad link.")}
+    fr.setAttribute("sandbox","allow-scripts allow-same-origin allow-pointer-lock allow-forms");fr.setAttribute("referrerpolicy","no-referrer");
+  }else{fr.removeAttribute("sandbox");fr.removeAttribute("referrerpolicy")}
+  fr.src=await src(u);$("player").classList.add("on");$("frame").focus();
 }
 function home(){
   if(!$("player").classList.contains("on"))return;
@@ -205,29 +232,36 @@ $("bright").oninput=e=>{SV("bright",+e.target.value);dim()};
 $("close").onclick=closeSettings;$("exit").onclick=home;
 /* ===== Accounts and store ===== */
 let user=null,owned=[],fb=null,linkG=null,linkT=0;
-const live=()=>!!(M.firebase&&M.firebase.apiKey);
+const live=()=>!!(M.firebase&&M.firebase.apiKey)&&/^https?:$/.test(location.protocol);
+const payOn=()=>M.payments==="razorpay"||M.payments==="links";
 const price=g=>g.price>0?(g.priceLabel||(M.currency||"₹")+g.price):"Free";
 let lib=LS("lib",null),sq="";
 const inLib=g=>(lib||M.games.map(x=>x.id)).includes(g.id),setLib=a=>{lib=a;SV("lib",a)},paid=g=>g.price>0&&!owned.includes(g.id);
-const plays=g=>LS("time",{})[g.id]||0,byPlays=a=>[...a].sort((x,y)=>plays(y)-plays(x));
+const DID=(()=>{let d=LS("did",null);if(!d){d="d"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);try{localStorage.setItem("did",JSON.stringify(d))}catch{}}return d})();
+const plays=g=>(LS("time",{})[g.id]||0)+(LS("timeOthers",{})[g.id]||0),byPlays=a=>[...a].sort((x,y)=>plays(y)-plays(x));
 const ovOpen=()=>document.querySelector(".ov.on");
 function closeOv(){const o=ovOpen();if(!o)return;if(o.id==="settings")return closeSettings();back();o.classList.remove("on");rail.children[sel]&&rail.children[sel].focus()}
 const loadJs=u=>new Promise((r,j)=>{const e=document.createElement("script");e.src=u;e.onload=r;e.onerror=j;document.head.appendChild(e)});
 const nice=x=>({"auth/email-already-in-use":"That email already has an account. Try Log in.","auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"Wrong email or password.","auth/weak-password":"Password needs at least 6 characters.","auth/network-request-failed":"No connection. Try again.","auth/too-many-requests":"Too many tries. Wait a bit and try again.","auth/invalid-email":"That email does not look right."}[x&&x.code]||"Something went wrong. Try again.");
-function buildItems(){items=[...byPlays(M.games.filter(g=>inLib(g)&&!paid(g))),{store:true,name:"Store",tagline:"Browse, search and add games to your library."},{settings:true,name:"Settings",tagline:"Account, brightness, sound and updates."}];render()}
+function buildItems(){items=[...byPlays(M.games.filter(g=>inLib(g)&&!paid(g))),{store:true,name:"Store",tagline:"Browse, search and add games to your library."},{create:true,name:"Create",tagline:"Publish your own game on Encounter."},{settings:true,name:"Settings",tagline:"Account, brightness, sound and updates."}];render()}
 function paint(){const l=user?(user.name||user.email.split("@")[0]):"Sign in";$("acctbtn").textContent=l;$("sacct").textContent=user?"Account: "+l:"Sign in / Create account"}
-function syncUp(){
-  if(!(live()&&fb&&user))return;
-  clearTimeout(syncUp.t);
-  syncUp.t=setTimeout(()=>fb.firestore().collection("users").doc(user.uid).set({lib:lib,time:LS("time",{})},{merge:true}).catch(()=>{}),1500);
+function doSync(){
+  if(!(live()&&fb&&user))return Promise.resolve();
+  const body={lib:lib,time:{[DID]:LS("time",{})}},j=JSON.stringify([user.uid,body]);
+  if(j===syncUp.last)return Promise.resolve();
+  return fb.firestore().collection("users").doc(user.uid).set(body,{merge:true}).then(()=>{syncUp.last=j}).catch(()=>{});
 }
+function syncUp(){clearTimeout(syncUp.t);syncUp.t=setTimeout(doSync,1500)}
 async function refreshOwned(){
   if(!user)owned=[];
   else if(live()&&fb){try{
     const d=await fb.firestore().collection("users").doc(user.uid).get(),x=d.exists?d.data():{};
-    owned=x.owned||[];
-    if(Array.isArray(x.lib)){lib=x.lib;try{localStorage.setItem("lib",JSON.stringify(lib))}catch{}}
-    const t=LS("time",{});for(const k in(x.time||{}))t[k]=Math.max(t[k]||0,x.time[k]);try{localStorage.setItem("time",JSON.stringify(t))}catch{}
+    owned=Array.isArray(x.owned)?x.owned:[];
+    if(Array.isArray(x.lib)){lib=x.lib.filter(i=>typeof i==="string");try{localStorage.setItem("lib",JSON.stringify(lib))}catch{}}
+    const T=x.time&&typeof x.time==="object"?x.time:{},o={};
+    for(const d in T){if(d===DID||!T[d]||typeof T[d]!=="object")continue;for(const k in T[d])o[k]=(o[k]||0)+(Number(T[d][k])||0)}
+    try{localStorage.setItem("timeOthers",JSON.stringify(o))}catch{}
+    if(T[DID]&&typeof T[DID]==="object"){const t=LS("time",{});for(const k in T[DID])t[k]=Math.max(t[k]||0,Number(T[DID][k])||0);try{localStorage.setItem("time",JSON.stringify(t))}catch{}}
     syncUp();
   }catch{}}
   else if(!live())owned=LS("demoOwned_"+user.email,[]);
@@ -236,7 +270,7 @@ async function refreshOwned(){
 async function authInit(){
   if(live()){
     try{
-      for(const f of["app","auth","firestore","functions"])await loadJs("https://www.gstatic.com/firebasejs/10.12.2/firebase-"+f+"-compat.js");
+      for(const f of["app","auth","firestore",...(M.payments==="razorpay"?["functions"]:[])])await loadJs("https://www.gstatic.com/firebasejs/10.12.2/firebase-"+f+"-compat.js");
       if(!firebase.apps.length)firebase.initializeApp(M.firebase);
       fb=firebase;
       fb.auth().onAuthStateChanged(async u=>{user=u?{uid:u.uid,email:u.email,name:u.displayName||"",verified:u.emailVerified}:null;await refreshOwned();paint()});
@@ -248,7 +282,7 @@ function openAcct(){
   $("atitle").textContent=user?"Account":"Sign in or sign up";
   $("who").textContent=user?"Signed in as "+(user.name?user.name+" · ":"")+user.email+(live()?(user.verified?" · Email verified":" · Email not verified"):""):"";
   $("aresend").style.display=user&&live()&&!user.verified?"inline-block":"none";
-  $("amode").textContent=live()?"Live accounts":"Test mode · saved on this device only";
+  $("amode").textContent=live()?"Live accounts":(M.firebase&&M.firebase.apiKey?"Test mode · open the hosted link for live accounts":"Test mode · saved on this device only");
   $("amsg").textContent="";a.classList.add("on");(user?$("aout"):$("aemail")).focus();
 }
 async function auth(kind){
@@ -258,8 +292,11 @@ async function auth(kind){
   try{
     if(live()){
       if(!fb)return m.textContent="Accounts are not ready yet. Check your connection.";
-      if(kind==="up"){const c=await fb.auth().createUserWithEmailAndPassword(e,p);if(n){await c.user.updateProfile({displayName:n});user={...user,name:n}}c.user.sendEmailVerification().catch(()=>{})}
-      else await fb.auth().signInWithEmailAndPassword(e,p);
+      let c;
+      if(kind==="up"){c=await fb.auth().createUserWithEmailAndPassword(e,p);if(n)await c.user.updateProfile({displayName:n});c.user.sendEmailVerification().catch(()=>{})}
+      else c=await fb.auth().signInWithEmailAndPassword(e,p);
+      user={uid:c.user.uid,email:c.user.email,name:kind==="up"&&n?n:(c.user.displayName||""),verified:c.user.emailVerified};
+      await refreshOwned();
     }else{
       const U=LS("demoUsers",{});
       if(kind==="up"){if(U[e])return m.textContent="That email already has an account. Try Log in.";U[e]={name:n};SV("demoUsers",U)}
@@ -269,16 +306,24 @@ async function auth(kind){
     paint();$("apw").value="";closeOv();toast("Welcome"+(user&&user.name?", "+user.name:"")+"!");
   }catch(x){m.textContent=nice(x)}
 }
-async function logout(){if(live()&&fb)await fb.auth().signOut();else{user=null;SV("demoUser",null);await refreshOwned();paint()}closeOv();toast("Logged out.")}
+async function logout(){
+  if(live()&&fb){
+    clearTimeout(syncUp.t);await doSync();await fb.auth().signOut();
+    user=null;owned=[];lib=null;syncUp.last=null;
+    ["lib","time","timeOthers"].forEach(k=>{try{localStorage.removeItem(k)}catch{}});
+    buildItems();paint();
+  }else{user=null;SV("demoUser",null);await refreshOwned();paint()}
+  closeOv();toast("Logged out.");
+}
 function renderStore(focusId){
   const L=$("slist");L.innerHTML="";
   const q=sq.trim().toLowerCase(),list=byPlays(M.games).filter(g=>!q||(g.name+" "+g.genre+" "+g.tagline).toLowerCase().includes(q));
   list.forEach(g=>{
     const i=inLib(g),pd=paid(g),pl=plays(g),c=document.createElement("div"),cv=window.EMBED?EMBED.files[g.cover]:g.cover;
     c.className="sc";
-    c.innerHTML=`${g.cover?`<img src="${cv}" alt="" onerror="this.remove()">`:"<span></span>"}<div><b>${g.name}</b><small>${g.tagline}</small><small>${g.genre} · ${g.players}${g.type&&g.type!=="web"?" · Native app":""}${pl>=60?" · "+fmt(pl):""}</small></div>`;
+    c.innerHTML=`${g.cover?`<img src="${esc(cv)}" alt="" onerror="this.remove()">`:"<span></span>"}<div><b>${esc(g.name)}</b><small>${esc(g.tagline)}</small><small>${esc(g.genre)} · ${esc(g.players)}${g.by?" · by "+esc(g.by):""}${g.type&&g.type!=="web"?" · Native app":""}${pl>=60?" · "+fmt(pl):""}</small></div>`;
     const b=document.createElement("button");b.dataset.id=g.id;b.className="btn"+(i&&!pd?" alt":"");
-    b.textContent=pd?"Buy "+price(g):i?"Remove":"Add to library";
+    b.textContent=pd?(live()&&!payOn()?"Coming soon":"Buy "+price(g)):i?"Remove":"Add to library";b.disabled=pd&&live()&&!payOn();
     b.onclick=()=>{
       if(pd)return buy(g);
       const a=new Set(lib||M.games.map(x=>x.id));i?a.delete(g.id):a.add(g.id);setLib([...a]);
@@ -289,12 +334,13 @@ function renderStore(focusId){
   const m=document.createElement("div");m.className="sc soon";
   m.innerHTML=list.length&&q?"":list.length?"<div><b>More games soon</b><small>New releases appear here automatically.</small></div>":"<div><b>No games found</b><small>Try another word.</small></div>";
   if(m.innerHTML)L.appendChild(m);
-  if(focusId){const b=L.querySelector('[data-id="'+focusId+'"]');b&&b.focus()}
+  if(focusId){const b=L.querySelector('[data-id="'+CSS.escape(focusId)+'"]');b&&b.focus()}
 }
 function openStore(){sq="";$("ssearch").value="";renderStore();$("store").classList.add("on");const b=$("slist").querySelector("button");b&&b.focus()}
 async function buy(g){
   if(!user){toast("Sign in to buy games.");closeOv();openAcct();return}
   if(!live()){owned=[...owned,g.id];SV("demoOwned_"+user.email,owned);toast(g.name+" added. Test purchase, no money charged.");buildItems();renderStore();return}
+  if(!payOn()){toast("Purchases are not available yet.");return}
   if(!user.verified){toast("Verify your email first. Check your inbox.");closeOv();openAcct();return}
   if(g.buyUrl){
     const u=new URL(g.buyUrl);u.searchParams.set("client_reference_id",user.uid);u.searchParams.set("prefilled_email",user.email);
@@ -347,6 +393,40 @@ addEventListener("keydown",e=>{
   else if(e.key==="ArrowLeft"){select(sel-1);e.preventDefault()}
   else if(e.key==="Enter"&&e.target.tagName!=="BUTTON")act();
 });
+
+/* ===== Creator publishing: reviewed by hand, no server needed ===== */
+const esc=x=>String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CR=()=>Object.assign({fee:"$10",feeUrl:"",email:"",rules:[]},M.creator||{});
+function openCreate(){
+  const c=CR();
+  $("crintro").textContent="Anyone can publish. A one-time "+c.fee+" fee per game keeps Encounter free of copies and mass-produced games.";
+  $("crules").innerHTML=c.rules.map(r=>"<li>"+esc(r)+"</li>").join("");
+  $("crpay").textContent="Pay "+c.fee+" fee";$("crmsg").textContent="";
+  $("create").classList.add("on");$("crpay").focus();
+}
+function crCheck(){
+  const v=id=>$(id).value.trim(),c=CR();
+  if(!v("cgame")||!v("cdesc")||!v("cgenre")||!v("cby"))return "Fill in the game name, description, genre and your name.";
+  if(!/^\S+@\S+\.\S+$/.test(v("cmail")))return "Enter a valid contact email.";
+  if(!/^https:\/\/\S+$/.test(v("clink")))return "The game link must start with https://";
+  if(c.feeUrl&&!v("creceipt"))return "Enter your payment receipt number. Pay the fee first.";
+  if(!$("ck1").checked||!$("ck2").checked||!$("ck3").checked)return "Please tick all three boxes.";
+  if(!c.email)return "Submissions are not open yet.";
+  return "";
+}
+function buildSubmission(){
+  const v=id=>$(id).value.trim(),c=CR();
+  const body=["GAME SUBMISSION","Game: "+v("cgame"),"Description: "+v("cdesc"),"Genre: "+v("cgenre"),"By: "+v("cby"),"Email: "+v("cmail"),"Play link: "+v("clink"),"Payment receipt: "+(v("creceipt")||"(none)"),"Confirmed: I own everything in this game, it is not a copy, and I accept the rules."+(user?"\nEncounter account: "+user.email:"")].join("\n");
+  return{to:c.email,subject:"Encounter game submission: "+v("cgame"),body};
+}
+$("crpay").onclick=()=>{const c=CR();if(!c.feeUrl)return $("crmsg").textContent="The fee payment link is not set up yet.";window.open(c.feeUrl,"_blank","noopener")};
+$("crsend").onclick=()=>{
+  const e=crCheck();$("crmsg").textContent=e;if(e)return;
+  const s=buildSubmission();ok();
+  $("crmsg").textContent="Your email app should open. Press send to finish.";
+  location.href="mailto:"+s.to+"?subject="+encodeURIComponent(s.subject)+"&body="+encodeURIComponent(s.body);
+};
+$("crclose").onclick=closeOv;
 
 /* Old-phone friendly performance mode, fullscreen, battery, keep screen awake */
 const lowEnd=(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);

@@ -1,0 +1,6 @@
+{
+  "apiKey": "PASTE_FROM_FIREBASE_CONSOLE",
+  "authDomain": "YOUR_PROJECT_ID.firebaseapp.com",
+  "projectId": "YOUR_PROJECT_ID",
+  "appId": "PASTE_FROM_FIREBASE_CONSOLE"
+}

@@ -1,8 +1,9 @@
 ACCOUNTS ONLY (start here, free, no card needed)
 1. Go to console.firebase.google.com > Add project. Name it, turn Google Analytics OFF.
 2. Build > Authentication > Get started > Sign-in method > Email/Password > Enable > Save.
-3. Build > Firestore Database > Create database > production mode > region asia-south1 (Mumbai) if offered.
+3. Build > Firestore Database > Create database > production mode > any region (Singapore is fine).
    Then open the Rules tab, delete what is there, paste the contents of firestore.rules (this folder), Publish.
+   Re-publish whenever firestore.rules changes.
 4. Project settings (gear) > General > Your apps > Web (</>) > register an app > copy the firebaseConfig.
 5. Put it in console/games.json like this (replace "firebase": null):
    "firebase": { "apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..." }
@@ -13,3 +14,7 @@ ACCOUNTS ONLY (start here, free, no card needed)
 8. Test: open the address, Sign in > Create account, check your inbox to verify, log in.
    Add a game in the Store, then sign in on a second phone: your library and play time should follow you.
 To update later: change files, drag the folder to Netlify again (or connect it to GitHub).
+
+OPTIONAL SAFETY: Google Cloud console > APIs & Services > Credentials > your browser key > Application restrictions >
+HTTP referrers > add your hosted address. This stops other websites using your Firebase key.
+Free Spark plan is enough. No Cloud Functions or Blaze plan is used.

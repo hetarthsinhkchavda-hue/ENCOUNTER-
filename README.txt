@@ -56,8 +56,14 @@ Performance mode (Settings) turns off heavy effects. It switches on by itself on
 
 SIGN IN, PASSWORD RESET, PAYMENTS
 Live accounts send verification and password-reset emails. Buying needs a verified email.
-Payments use Razorpay through the ../server folder. Steps: ../server/SETUP.txt
+PAYMENTS ARE OFF ("payments":"disabled" in games.json). Paid games show "Coming soon" in live mode.
+Do not switch payments on until a server-side payment check exists (see ../server/SETUP.txt).
+That needs Cloud Functions, which needs Firebase's paid Blaze plan. Free (Spark) accounts and cloud library need none of it.
 
 CLOUD LIBRARY
 Signed-in players keep their library and play time in the cloud. It follows them to any handheld.
 Setup steps: ../server/ACCOUNTS-SETUP.txt
+
+CREATOR GAMES
+The Create tile lets people send a game for review (rules and fee text are in games.json under "creator").
+Review steps and how to add an approved game safely: CREATOR-REVIEW.txt
