@@ -1,6 +1,6 @@
 {
   "name": "Encounter",
-  "build": 13,
+  "build": 16,
   "games": [
     {
       "id": "drift-king",
@@ -37,5 +37,21 @@
   ],
   "firebase": null,
   "payments": "disabled",
-  "currency": "₹"
+  "currency": "₹",
+  "creator": {
+    "fee": "$10",
+    "feeUrl": "",
+    "email": "",
+    "rules": [
+      "Each game needs a one-time $10 fee, which is not refunded. It pays for review and keeps Encounter free of copied and mass-produced games.",
+      "You must own, or have written permission for, everything in your game: code, art, music, sounds, names and logos.",
+      "No copyrighted or trademarked material, such as other companies’ characters, brands, songs or logos. Encounter is not responsible for anything creators include in their games.",
+      "No copies or clones of another game’s code, art, design or distinctive ideas. Games that copy others will be rejected or removed.",
+      "Web games only (HTML and JavaScript) that work on a phone and on a handheld with touch or controller. No malware, hidden tracking, crypto mining or collecting players’ personal data.",
+      "No gambling or real-money games, and nothing illegal, hateful or harmful to children. Describe your game honestly.",
+      "Every game is reviewed and tested by Encounter. Approved games are hosted by Encounter, and updates are reviewed again before going live. Encounter may remove any game that breaks these rules or on a rights holder’s complaint.",
+      "Selling games opens when Encounter payments launch. Until then every game is free. You keep 100% of your sales until your game reaches 1,000 players (1,000 different accounts that have played it). After that Encounter takes 10% of each sale. Payment fees and taxes are separate."
+    ]
+  },
+  "logo": "logo.jpg"
 }
