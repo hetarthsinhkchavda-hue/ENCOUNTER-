@@ -1,0 +1,8 @@
+ENCOUNTER ONE: BRAND TOKENS (from the product render)
+Deep navy (background)  #07182f     Panels / cards  #0e2a4e     Tiles  #173a68
+Ice white (text)        #eaf4ff     Muted blue text #8fb4dc
+Cyan glow (accent)      #5fd6f5     Pale cyan       #c8f1ff
+Button metal: #eaf8ff > #6fd3f7 > #2f7fd0 (slanted corners)
+Fonts: Michroma (wide wordmark, letter-spacing .34em to .42em), Chakra Petch (everything else)
+Style: white-and-ice shell, cyan light rings and edge light bars, faceted crystal logo, snowy mountain night scene.
+Colours live at the top of console/index.html (:root). Start-up scene is the <svg id="bscene">.

@@ -43,11 +43,9 @@ Browser pages cannot start other programs, so the ../shell folder is a small han
 Web games ("url") work everywhere. Native games ("type":"native") work only inside the handheld app.
 See ../shell/SETUP.txt. Android handhelds need an Android version of the shell (not built yet).
 
-APPS ALREADY INSTALLED ON THE PHONE (like Luanti)
-Use "type":"link" with a "launchUrl". The launcher opens that app, or the store page if it is missing.
-Luanti is free and open source (Android package net.minetest.minetest). Install it from Google Play or F-Droid.
-Some browsers refuse to open apps this way. The handheld app (../shell, Android version later) does it reliably.
-Add your own screenshot as covers/luanti.jpg and set "cover":"covers/luanti.jpg".
+APPS ALREADY INSTALLED ON THE PHONE
+Use "type":"link" with a "launchUrl". The launcher opens that app, or its store page if it is missing.
+Some browsers refuse to open apps this way. The handheld app (../shell) does it reliably.
 
 INSTALL AS AN APP (hosted version only)
 Open your hosted link in Chrome on Android, menu > Add to Home screen / Install app.

@@ -1,0 +1,19 @@
+CREATOR GAME REVIEW (do this for every submission)
+Submissions arrive by email. Set "creator.email" in games.json first. (Fee is off: "creator.fee" is "Free".)
+1. Payment: publishing is FREE for now, so skip this step. If you later turn the fee on (set "creator.fee" and "creator.feeUrl"),
+   check the receipt number exists in your payment dashboard and reject if not.
+2. Originality: play it. Search its name, art and music online. Compare with existing games. Reject clones and copied assets.
+3. Rights: ask for proof of any music, art or fonts they did not make (licence or link). Reject if unclear.
+4. Safety: open the code. Reject anything that loads outside scripts, uses eval/obfuscated code, asks for camera/mic/location,
+   collects personal data, mines crypto, redirects, or shows gambling.
+5. Quality: runs on a phone in landscape, touch or controller works, no crashes in 5 minutes, has a way to pause or exit.
+6. Host YOUR reviewed copy on a SEPARATE address from the launcher, for example a second GitHub account such as
+   encounter-games.github.io. Never link to the creator's own site: they could change the game after approval.
+7. Add to games.json:
+   {"id":"their-game","name":"Their Game","tagline":"...","genre":"...","players":"1 player","by":"Studio Name",
+    "external":true,"url":"https://encounter-games.github.io/their-game/index.html","cover":"their-game.jpg","glow":"#6cc8ec"}
+   Keep the cover file in your launcher repository. Raise "build" by 1 and upload.
+   "external":true makes the launcher run it in a protected frame, and the launcher refuses it if the address is not
+   https or is on the same address as the launcher.
+8. Keep a record: name, creator email, receipt, date, review notes.
+Takedown: if a rights holder complains, remove the entry from games.json, raise "build", upload. It disappears everywhere.

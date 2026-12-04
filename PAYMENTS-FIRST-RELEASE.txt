@@ -1,0 +1,15 @@
+PAYMENTS AND THE FIRST RELEASE
+First release needs NO payment system: every game is free and publishing is free ("creator.fee": "Free").
+Turn payments on only when you add one of these:
+
+A) A creator publishing fee (manual, no server, free to run)
+   1. Razorpay dashboard > Payment Pages (reusable) or Payment Links. Fixed amount, for example your fee in rupees.
+      International creators need Razorpay's international payments switched on, or use another link such as PayPal.
+   2. In games.json set "creator": {"fee": "Rs 850", "feeUrl": "<your payment page address>", "email": "<review email>"}.
+   3. Creators pay, then type the payment id (looks like pay_XXXX) in the form. You check it in the dashboard, then review the game.
+   4. Keep records for tax. Ask an accountant about GST and invoices.
+
+B) Selling games (needs a server that checks payments)
+   Firebase Cloud Functions needs the paid Blaze plan. A free alternative is a small Cloudflare Worker (free tier) that checks the
+   Razorpay webhook and writes ownership to Firestore. Not built yet. Build it only once creators exist and want to sell.
+   Until then "payments" in games.json stays "disabled" and paid games show Coming soon.

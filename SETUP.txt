@@ -5,7 +5,7 @@ HANDHELD APP (runs the launcher AND native games). Works on Raspberry Pi, Linux,
 3. Installed games (apps) are listed in local-apps.json on EACH handheld: id -> command.
 4. In console/games.json add the game with  "type":"native", "appId":"<same id>"
    (no "url" needed). Example:
-   {"id":"luanti","name":"Luanti","tagline":"Free open-source block sandbox.","genre":"Sandbox",
-    "players":"1+ players","type":"native","appId":"luanti","glow":"#6ee7d0"}
+   {"id":"myapp","name":"My App","tagline":"Short description.","genre":"Sandbox",
+    "players":"1+ players","type":"native","appId":"myapp","glow":"#6ee7d0"}
 5. Pi auto-start: add "npm start --prefix /home/pi/shell" to the desktop autostart.
 Only add games you have the right to run. Heavy PC games need a strong handheld; a Pi runs light games.
