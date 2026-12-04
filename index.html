@@ -2,40 +2,44 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#000104">
+<meta name="theme-color" content="#07182f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Encounter">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Encounter</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,700;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=Michroma&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--ink:#031a24;--panel:#0b2c3a;--text:#edf4fb;--mute:#8cb7cd;--amber:#6cc8ec;--mint:#c9f6ff;--glow:#6cc8ec;--s:clamp(64px,26vh,150px);
+:root{color-scheme:dark;--ink:#07182f;--panel:#0e2a4e;--text:#eaf4ff;--mute:#8fb4dc;--amber:#5fd6f5;--mint:#c8f1ff;--glow:#5fd6f5;--s:clamp(64px,calc(var(--vh,1vh)*26),150px);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden}
 body{background:var(--ink);color:var(--text);font:400 15px/1.5 'Chakra Petch',system-ui,sans-serif;position:relative}
-#hero{position:fixed;inset:-20px;background-size:cover;background-position:center;filter:blur(7px) saturate(1.25);opacity:0}#hero.in{animation:heroIn .7s ease forwards}.bg{position:fixed;inset:0;background:linear-gradient(90deg,#031a24f5 0%,#031a24cc 38%,#031a2440 100%),linear-gradient(0deg,#031a24f0 0%,transparent 45%),radial-gradient(90% 70% at 85% 10%,color-mix(in srgb,var(--glow) 35%,transparent),transparent 60%)}
-.app{position:relative;height:100%;display:flex;flex-direction:column;padding:clamp(6px,2vh,18px) clamp(14px,3vw,28px) clamp(4px,1.5vh,14px)}
+#hero{position:fixed;inset:-20px;background-size:cover;background-position:center;filter:blur(7px) saturate(1.25);opacity:0}#hero.in{animation:heroIn .7s ease forwards}.bg{position:fixed;inset:0;background:linear-gradient(90deg,#07182ff5 0%,#07182fcc 38%,#07182f40 100%),linear-gradient(0deg,#07182ff0 0%,transparent 45%);background:linear-gradient(90deg,#07182ff5 0%,#07182fcc 38%,#07182f40 100%),linear-gradient(0deg,#07182ff0 0%,transparent 45%),radial-gradient(90% 70% at 85% 10%,color-mix(in srgb,var(--glow) 35%,transparent),transparent 60%)}
+.app{position:relative;height:100%;display:flex;flex-direction:column;padding:clamp(6px,calc(var(--vh,1vh)*2),18px) clamp(14px,3vw,28px) clamp(4px,calc(var(--vh,1vh)*1.5),14px)}
 header{display:flex;justify-content:space-between;align-items:center}
 .logo{font:600 17px 'Chakra Petch',sans-serif}
 .status{display:flex;gap:16px;color:var(--mute);font-size:14px}
 main{flex:1;display:flex;flex-direction:column-reverse;justify-content:space-between;min-height:0}
-.rail{display:flex;gap:clamp(8px,2vh,18px);align-items:flex-end;overflow-x:auto;padding:1.5vh 4px 2.5vh;flex:none;scrollbar-width:none}
+.rail{display:flex;gap:clamp(8px,calc(var(--vh,1vh)*2),18px);align-items:flex-end;overflow-x:auto;padding:calc(var(--vh,1vh)*1.5) 4px calc(var(--vh,1vh)*2.5);flex:none;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
-.tile{flex:none;width:var(--s);height:var(--s);border-radius:12px;border:0;cursor:pointer;color:var(--text);position:relative;overflow:hidden;background:linear-gradient(145deg,var(--c,#194153),#000a),var(--panel);transition:width .25s,height .25s,box-shadow .25s;font:inherit}
+.tile{flex:none;width:var(--s);height:var(--s);border-radius:16px;border:0;cursor:pointer;color:var(--text);position:relative;overflow:hidden;background:linear-gradient(145deg,var(--c,#173a68),#000a),var(--panel);transition:width .25s,height .25s,box-shadow .25s;font:inherit}
 .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.tile.sel{width:calc(var(--s)*1.5);height:calc(var(--s)*1.5);box-shadow:0 0 0 3px var(--text),0 14px 40px -8px var(--glow)}
+.tile.sel{width:calc(var(--s)*1.5);height:calc(var(--s)*1.5);box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--amber),0 14px 40px -8px var(--glow)}
 .tile:focus-visible,.play:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
 .tile .name{display:none}
 .tile.gear{display:grid;place-items:center;font-size:calc(var(--s)*.36);color:var(--mute)}
 .tile.gear .name{background:none}
 .info{max-width:620px;flex:none}
-.info h1{font:italic 700 clamp(20px,8vh,40px) 'Chakra Petch',sans-serif;text-transform:uppercase;letter-spacing:.02em;text-shadow:0 0 24px color-mix(in srgb,var(--glow) 60%,transparent);margin-bottom:2px}
-.info p{color:var(--mute);margin-bottom:clamp(4px,1.5vh,12px);font-size:clamp(12px,3.6vh,15px);line-height:1.3}
+.info h1{font:italic 700 clamp(20px,calc(var(--vh,1vh)*8),40px) 'Chakra Petch',sans-serif;text-transform:uppercase;letter-spacing:.02em;text-shadow:0 0 24px var(--glow);text-shadow:0 0 24px color-mix(in srgb,var(--glow) 60%,transparent);margin-bottom:2px}
+.info p{color:var(--mute);margin-bottom:clamp(4px,calc(var(--vh,1vh)*1.5),12px);font-size:clamp(12px,calc(var(--vh,1vh)*3.6),15px);line-height:1.3}
 .meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .chip{background:#0009;border-radius:0;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);padding:3px 16px;font-size:13px;color:var(--text);text-transform:uppercase;letter-spacing:.05em}
-.play,.btn{background:linear-gradient(135deg,#e4f7ff,#7fcdf0 45%,#3b8dbd);color:#02202c;border:0;border-radius:0;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);padding:clamp(5px,1.4vh,9px) 30px;text-transform:uppercase;letter-spacing:.06em;font:600 clamp(13px,3.6vh,15px) 'Chakra Petch',sans-serif;cursor:pointer}
+.play,.btn{background:linear-gradient(135deg,#eaf8ff,#6fd3f7 45%,#2f7fd0);color:#04152e;border:0;border-radius:0;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);padding:clamp(5px,calc(var(--vh,1vh)*1.4),9px) 30px;text-transform:uppercase;letter-spacing:.06em;font:600 clamp(13px,calc(var(--vh,1vh)*3.6),15px) 'Chakra Petch',sans-serif;cursor:pointer}
 .btn.alt{background:var(--panel);color:var(--text)}
 footer{display:flex;gap:22px;color:var(--mute);font-size:13px;justify-content:center;padding-top:6px}
 footer b{display:inline-block;min-width:22px;text-align:center;background:var(--panel);color:var(--text);border-radius:6px;padding:0 6px;margin-right:6px}
@@ -43,7 +47,7 @@ footer b{display:inline-block;min-width:22px;text-align:center;background:var(--
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #player,.ov{position:fixed;inset:0;display:none}
 #player{background:#000;z-index:9}
-.ov{background:#031a24f2;z-index:10;place-items:center}
+.ov{background:#07182ff2;z-index:10;place-items:center}
 #player.on{display:block}.ov.on{display:grid}
 #player iframe{width:100%;height:100%;border:0}
 #exit{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:10px;z-index:2;background:#000a;color:var(--text);border:1px solid #fff4;border-radius:999px;padding:6px 14px;font:600 13px 'Chakra Petch',sans-serif;cursor:pointer}
@@ -59,21 +63,21 @@ footer b{display:inline-block;min-width:22px;text-align:center;background:var(--
 @keyframes heroIn{from{opacity:0;transform:scale(1.12)}to{opacity:.8;transform:scale(1.04)}}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}
 @keyframes slide{from{opacity:0;transform:translateX(-18px)}}
-@keyframes glowp{0%,100%{box-shadow:0 0 0 3px var(--text),0 10px 30px -8px var(--glow)}50%{box-shadow:0 0 0 3px var(--text),0 12px 56px 2px var(--glow)}}
+@keyframes glowp{0%,100%{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--amber),0 10px 30px -8px var(--glow)}50%{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--amber),0 12px 56px 2px var(--glow)}}
 .tile.sel{animation:glowp 1.8s ease-in-out infinite}
 .rail.intro .tile{animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*70ms)}
 .info>*{animation:slide .35s both}
-.btn:focus-visible,.play:focus-visible{outline:none;background:var(--mint)}.btn.alt:focus-visible{background:#18627a;color:var(--text)}
-#boot{position:fixed;inset:0;z-index:60;background:#000104;display:grid;place-items:center;transition:opacity .5s}
-.bw{display:grid;justify-items:center;gap:14px}#blogo{width:min(88vh,88vw);height:auto;mix-blend-mode:screen;animation:bootin 1.2s ease both}
+.btn:focus-visible,.play:focus-visible{outline:none;background:var(--mint)}.btn.alt:focus-visible{background:#1c4b86;color:var(--text)}
+#boot{position:fixed;inset:0;z-index:60;background:#07182f;display:grid;place-items:center;transition:opacity .5s}
+.bw{display:grid;justify-items:center;gap:14px}#blogo{width:min(calc(var(--vh,1vh)*88),88vw);height:auto;animation:bootin 1.2s ease both}
 #boot.out{opacity:0;pointer-events:none}
-#bname{font:italic 700 clamp(28px,14vh,72px) 'Chakra Petch',sans-serif;text-transform:uppercase;letter-spacing:.08em;position:relative;animation:bootin 1.2s ease both;text-shadow:0 0 30px var(--amber)}
+#bname{font:400 clamp(14px,calc(var(--vh,1vh)*6),42px) Michroma,'Chakra Petch',sans-serif;text-transform:uppercase;letter-spacing:.42em;padding-left:.42em;position:relative;animation:bootin 1.2s ease both;text-shadow:0 0 30px var(--amber)}
 #bname::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-10px;height:3px;background:var(--amber);box-shadow:0 0 16px var(--amber);transform-origin:left;animation:bar 1.2s .3s ease both}
 @keyframes bootin{from{opacity:0;letter-spacing:.4em}to{opacity:1}}
 @keyframes bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .sheet.wide{width:min(660px,94vw)}
 #slist{display:grid;gap:8px}
-.sc{display:grid;grid-template-columns:clamp(44px,13vh,72px) 1fr auto;gap:12px;align-items:center;background:#0006;padding:8px 12px}
+.sc{display:grid;grid-template-columns:clamp(44px,calc(var(--vh,1vh)*13),72px) 1fr auto;gap:12px;align-items:center;background:#0006;padding:8px 12px}
 .sc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
 .sc b{display:block;text-transform:uppercase;letter-spacing:.03em}
 .sc small{display:block;color:var(--mute);font-size:12px;line-height:1.3}
@@ -81,17 +85,40 @@ footer b{display:inline-block;min-width:22px;text-align:center;background:var(--
 #acct.in #afor{display:none}#aresend{display:none}
 #acct.in .f,#acct.in #ain,#acct.in #aup,#acct:not(.in) #aout,#acct:not(.in) #who{display:none}
 #amsg{color:var(--amber);font-size:13px;min-height:1em}
-.sheet{background:#0b2c3acc;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #8cb7cd33}
-.tile{box-shadow:inset 0 0 0 1px #8cb7cd33}
+.sheet{background:#0e2a4ecc;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #8fb4dc33}
+.tile{box-shadow:inset 0 0 0 1px #8fb4dc33}
 .bg{background-blend-mode:normal}
 html.lite #hero{filter:none}
 html.lite #hero.in{animation:none;opacity:.8}
-html.lite .sheet{backdrop-filter:none;-webkit-backdrop-filter:none;background:#0b2c3a}
-html.lite .tile.sel{animation:none;box-shadow:0 0 0 3px var(--text)}
+html.lite .sheet{backdrop-filter:none;-webkit-backdrop-filter:none;background:#0e2a4e}
+html.lite .tile.sel{animation:none;box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--amber)}
 html.lite .rail.intro .tile,html.lite .info>*{animation:none}
 .rules{margin:0;padding-left:18px;font-size:13px;color:var(--mute);display:grid;gap:5px}
 .sheet label.ck{display:flex;gap:8px;align-items:flex-start;color:var(--text)}
 .mut{color:var(--mute);font-size:13px}.msg{color:var(--amber);font-size:13px;min-height:1em}
+html,body{-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button{-webkit-appearance:none;appearance:none}
+.sheet input[type=text],.sheet input[type=email],.sheet input[type=password],.sheet input[type=search]{font-size:16px;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
+#padgrid{display:flex;flex-wrap:wrap;gap:6px}#padgrid .chip.on{background:var(--amber);color:#04152e}
+.logo{font:400 13px Michroma,'Chakra Petch',sans-serif;letter-spacing:.34em;text-transform:uppercase}
+@media (min-height:700px){
+ :root{--s:clamp(150px,calc(var(--vh,1vh)*24),320px)}
+ .info{max-width:1000px}
+ .info h1{font-size:calc(var(--vh,1vh)*6.5)}
+ .info p{font-size:calc(var(--vh,1vh)*2.6)}
+ .chip,.play,.btn,footer,.status{font-size:calc(var(--vh,1vh)*2.1)}
+ .logo{font-size:calc(var(--vh,1vh)*2.6)}
+}
+[hidden]{display:none!important}
+.app::before,.app::after{content:"";position:fixed;top:58%;width:4px;height:26%;border-radius:4px;background:linear-gradient(transparent,var(--amber),transparent);box-shadow:0 0 18px 2px var(--amber);opacity:.65;pointer-events:none;z-index:5}
+.app::before{left:0}.app::after{right:0}
+html.lite .app::before,html.lite .app::after{display:none}
+#bscene{position:absolute;inset:0;width:100%;height:100%;animation:sceneIn 1.8s ease both}
+#boot::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(circle at 50% 46%,rgba(4,14,34,.55),transparent 46%);pointer-events:none}
+.bw{position:relative;z-index:2}
+@keyframes sceneIn{from{opacity:0;transform:translateY(26px) scale(1.04)}to{opacity:1;transform:none}}
+html.lite #bscene{animation:none}
 </style>
 </head>
 <body>
@@ -107,6 +134,8 @@ html.lite .rail.intro .tile,html.lite .info>*{animation:none}
   <label>Brightness<input type="range" id="bright" min="30" max="100" value="100"></label>
   <div class="chip" id="ver"></div>
   <div class="row"><button class="btn alt" id="lite">Performance mode: Off</button><button class="btn alt" id="fs">Fullscreen</button></div>
+  <div class="row"><button class="btn alt" id="padbtn">Controller</button><button class="btn alt" id="perfbtn">Performance test</button></div>
+  <div class="chip" id="perfout" hidden></div>
   <div class="row"><button class="btn" id="upd">Check for updates</button><button class="btn alt" id="snd">Sound: On</button><button class="btn alt" id="close">Close</button></div>
 </div></div>
 <div class="ov" id="store"><div class="sheet wide" role="dialog" aria-label="Store"><h2>Store</h2><input type="search" id="ssearch" placeholder="Search games" aria-label="Search games"><div id="slist"></div><div class="row"><button class="btn alt" id="sclose">Close</button></div></div></div>
@@ -124,18 +153,33 @@ html.lite .rail.intro .tile,html.lite .info>*{animation:none}
 <label>Your name or studio<input type="text" id="cby" maxlength="30"></label>
 <label>Contact email<input type="email" id="cmail"></label>
 <label>Link where we can play your game (https)<input type="text" id="clink"></label>
-<label>Payment receipt number<input type="text" id="creceipt" maxlength="60"></label>
+<label>Payment receipt number<input type="text" id="creceipt" maxlength="60" placeholder="pay_..."></label>
 <label class="ck"><input type="checkbox" id="ck1"> I made this game and own everything in it</label>
 <label class="ck"><input type="checkbox" id="ck2"> It is not a copy of another game’s code, art or ideas</label>
 <label class="ck"><input type="checkbox" id="ck3"> I accept the rules above</label>
 <div class="msg" id="crmsg" role="alert"></div>
 <div class="row"><button class="btn" id="crpay">Pay fee</button><button class="btn" id="crsend">Send for review</button><button class="btn alt" id="crclose">Close</button></div></div></div>
-<div id="toast" role="status"></div><div id="dim"></div><div id="boot"><div class="bw"><img id="blogo" alt="" hidden><div id="bname">Encounter</div></div></div>
+<div class="ov" id="padscreen"><div class="sheet wide" role="dialog" aria-label="Controller"><h2>Controller</h2>
+<div class="chip" id="padname">No controller found</div>
+<p class="mut" id="padhelp">Connect a Bluetooth or USB controller, then press any button on it.</p>
+<div id="padgrid"></div><p class="mut" id="padaxes"></p>
+<p class="mut">In the launcher: D-pad or left stick to browse, A to select, B to go back. In a game: hold Select and Start together to return home.</p>
+<div class="row"><button class="btn alt" id="padclose">Close</button></div></div></div>
+<div id="toast" role="status"></div><div id="dim"></div><div id="boot"><svg id="bscene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
+<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030c1f"/><stop offset=".55" stop-color="#0a2f66"/><stop offset="1" stop-color="#3f86cf"/></linearGradient>
+<linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6ecff"/><stop offset=".3" stop-color="#6aa6e0"/><stop offset=".7" stop-color="#1f5a9f"/><stop offset="1" stop-color="#0d2f5e"/></linearGradient>
+<linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2faff"/><stop offset=".2" stop-color="#9ccbf3"/><stop offset=".5" stop-color="#2a6bb0"/><stop offset="1" stop-color="#0a2550"/></linearGradient>
+<linearGradient id="m3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b5f9f"/><stop offset=".4" stop-color="#0b2a55"/><stop offset="1" stop-color="#050f24"/></linearGradient>
+<radialGradient id="hz" cx=".5" cy="1" r=".6"><stop offset="0" stop-color="#7fe0ff" stop-opacity=".4"/><stop offset="1" stop-color="#7fe0ff" stop-opacity="0"/></radialGradient></defs>
+<rect width="1600" height="900" fill="url(#sk)"/><circle cx="673" cy="87" r="1.6" fill="#fff" opacity="0.74"/><circle cx="158" cy="430" r="0.8" fill="#fff" opacity="0.57"/><circle cx="128" cy="269" r="1.0" fill="#fff" opacity="0.37"/><circle cx="898" cy="224" r="0.8" fill="#fff" opacity="0.49"/><circle cx="1138" cy="227" r="0.8" fill="#fff" opacity="0.85"/><circle cx="263" cy="124" r="0.8" fill="#fff" opacity="0.70"/><circle cx="822" cy="35" r="1.0" fill="#fff" opacity="0.38"/><circle cx="282" cy="158" r="1.6" fill="#fff" opacity="0.44"/><circle cx="251" cy="302" r="1.2" fill="#fff" opacity="0.69"/><circle cx="1406" cy="102" r="0.8" fill="#fff" opacity="0.70"/><circle cx="1318" cy="106" r="1.2" fill="#fff" opacity="0.41"/><circle cx="1468" cy="42" r="0.8" fill="#fff" opacity="0.72"/><circle cx="1026" cy="358" r="1.6" fill="#fff" opacity="0.82"/><circle cx="963" cy="309" r="1.6" fill="#fff" opacity="0.57"/><circle cx="518" cy="416" r="1.0" fill="#fff" opacity="0.77"/><circle cx="509" cy="51" r="1.2" fill="#fff" opacity="0.67"/><circle cx="713" cy="383" r="1.6" fill="#fff" opacity="0.52"/><circle cx="159" cy="70" r="1.6" fill="#fff" opacity="0.45"/><circle cx="710" cy="87" r="1.6" fill="#fff" opacity="0.60"/><circle cx="1378" cy="49" r="1.2" fill="#fff" opacity="0.55"/><circle cx="727" cy="314" r="1.6" fill="#fff" opacity="0.70"/><circle cx="944" cy="45" r="0.8" fill="#fff" opacity="0.92"/><circle cx="980" cy="366" r="0.8" fill="#fff" opacity="0.39"/><circle cx="1446" cy="168" r="1.6" fill="#fff" opacity="0.52"/><circle cx="800" cy="352" r="1.2" fill="#fff" opacity="0.36"/><circle cx="955" cy="191" r="1.0" fill="#fff" opacity="0.72"/><circle cx="1021" cy="40" r="1.0" fill="#fff" opacity="0.81"/><circle cx="274" cy="388" r="1.0" fill="#fff" opacity="0.59"/><circle cx="1026" cy="51" r="1.0" fill="#fff" opacity="0.62"/><circle cx="1135" cy="152" r="1.0" fill="#fff" opacity="0.84"/><circle cx="1136" cy="152" r="1.6" fill="#fff" opacity="0.94"/><circle cx="1408" cy="204" r="1.0" fill="#fff" opacity="0.44"/><circle cx="370" cy="87" r="1.0" fill="#fff" opacity="0.75"/><circle cx="34" cy="258" r="1.0" fill="#fff" opacity="0.51"/><circle cx="18" cy="84" r="1.6" fill="#fff" opacity="0.67"/><circle cx="1258" cy="299" r="1.2" fill="#fff" opacity="0.92"/><circle cx="1424" cy="273" r="0.8" fill="#fff" opacity="0.62"/><circle cx="1403" cy="418" r="1.6" fill="#fff" opacity="0.59"/><circle cx="817" cy="63" r="1.6" fill="#fff" opacity="0.73"/><circle cx="137" cy="107" r="0.8" fill="#fff" opacity="0.94"/><circle cx="912" cy="93" r="0.8" fill="#fff" opacity="0.55"/><circle cx="117" cy="62" r="0.8" fill="#fff" opacity="0.69"/><circle cx="1108" cy="61" r="1.2" fill="#fff" opacity="0.72"/><circle cx="154" cy="116" r="1.6" fill="#fff" opacity="0.44"/><circle cx="526" cy="187" r="1.2" fill="#fff" opacity="0.63"/><circle cx="246" cy="259" r="1.6" fill="#fff" opacity="0.64"/><circle cx="648" cy="53" r="1.0" fill="#fff" opacity="0.41"/><circle cx="711" cy="389" r="1.2" fill="#fff" opacity="0.64"/><circle cx="1427" cy="92" r="0.8" fill="#fff" opacity="0.47"/><circle cx="1091" cy="195" r="1.0" fill="#fff" opacity="0.76"/><circle cx="65" cy="398" r="1.2" fill="#fff" opacity="0.94"/><circle cx="196" cy="366" r="1.2" fill="#fff" opacity="0.66"/><circle cx="352" cy="192" r="1.0" fill="#fff" opacity="0.67"/><circle cx="1039" cy="178" r="1.0" fill="#fff" opacity="0.72"/><circle cx="1563" cy="109" r="1.0" fill="#fff" opacity="0.84"/><circle cx="1525" cy="421" r="1.0" fill="#fff" opacity="0.47"/><circle cx="1019" cy="192" r="0.8" fill="#fff" opacity="0.94"/><circle cx="582" cy="251" r="1.2" fill="#fff" opacity="0.47"/><circle cx="1249" cy="186" r="1.6" fill="#fff" opacity="0.84"/><circle cx="1490" cy="188" r="1.2" fill="#fff" opacity="0.40"/><circle cx="219" cy="126" r="1.6" fill="#fff" opacity="0.47"/><circle cx="428" cy="257" r="0.8" fill="#fff" opacity="0.64"/><circle cx="1347" cy="186" r="0.8" fill="#fff" opacity="0.85"/><circle cx="255" cy="208" r="1.0" fill="#fff" opacity="0.64"/><circle cx="375" cy="232" r="1.2" fill="#fff" opacity="0.40"/><circle cx="1488" cy="212" r="1.6" fill="#fff" opacity="0.59"/><circle cx="183" cy="381" r="1.0" fill="#fff" opacity="0.45"/><circle cx="270" cy="24" r="1.0" fill="#fff" opacity="0.70"/><circle cx="963" cy="422" r="1.0" fill="#fff" opacity="0.72"/><circle cx="1230" cy="252" r="1.2" fill="#fff" opacity="0.44"/><ellipse cx="800" cy="740" rx="900" ry="260" fill="url(#hz)"/>
+<polygon points="-50,459 -37,464 -23,473 -10,475 3,483 16,481 30,484 43,487 56,484 70,476 83,472 96,469 109,466 123,462 136,459 149,448 162,441 176,439 189,434 202,423 216,416 229,412 242,406 255,394 269,387 282,383 295,380 309,372 322,368 335,365 348,365 362,368 375,365 388,364 402,363 415,366 428,372 441,381 455,386 468,393 481,405 495,409 508,415 521,427 534,435 548,445 561,453 574,456 588,464 601,472 614,473 627,476 641,484 654,494 667,507 680,517 694,523 707,531 720,536 734,539 747,545 760,552 773,565 787,566 800,573 813,575 827,575 840,570 853,569 866,568 880,566 893,570 906,575 920,568 933,561 946,560 959,553 973,556 986,558 999,556 1012,552 1026,554 1039,551 1052,548 1066,550 1079,550 1092,555 1105,555 1119,549 1132,548 1145,542 1159,538 1172,538 1185,531 1198,529 1212,531 1225,530 1238,532 1252,529 1265,525 1278,525 1291,525 1305,518 1318,514 1331,505 1345,506 1358,505 1371,508 1384,511 1398,507 1411,509 1424,510 1438,517 1451,520 1464,517 1477,517 1491,521 1504,525 1517,526 1530,521 1544,520 1557,519 1570,514 1584,509 1597,502 1610,494 1623,489 1637,484 1650,484 1650,900 -50,900" fill="url(#m1)" opacity=".85"/><polygon points="-50,653 -37,656 -23,656 -10,654 3,655 16,653 30,653 43,649 56,647 70,642 83,634 96,629 109,622 123,619 136,613 149,608 162,601 176,594 189,583 202,577 216,570 229,566 242,558 255,555 269,551 282,546 295,543 309,542 322,537 335,537 348,544 362,548 375,553 388,560 402,569 415,578 428,588 441,594 455,601 468,612 481,620 495,630 508,636 521,645 534,657 548,662 561,670 574,680 588,689 601,695 614,700 627,696 641,685 654,674 667,661 680,647 694,635 707,629 720,623 734,617 747,607 760,596 773,585 787,575 800,566 813,550 827,531 840,515 853,497 866,482 880,463 893,449 906,432 920,418 933,405 946,394 959,381 973,368 986,353 999,338 1012,322 1026,308 1039,297 1052,284 1066,272 1079,259 1092,251 1105,267 1119,282 1132,293 1145,305 1159,319 1172,333 1185,348 1198,360 1212,370 1225,382 1238,394 1252,405 1265,414 1278,425 1291,436 1305,446 1318,456 1331,463 1345,471 1358,481 1371,493 1384,503 1398,513 1411,526 1424,537 1438,548 1451,560 1464,573 1477,581 1491,592 1504,606 1517,620 1530,634 1544,648 1557,661 1570,665 1584,664 1597,661 1610,657 1623,657 1637,658 1650,659 1650,900 -50,900" fill="url(#m2)"/><polygon points="-50,735 -37,740 -23,743 -10,741 3,743 16,746 30,753 43,755 56,761 70,766 83,766 96,765 109,767 123,770 136,770 149,777 162,780 176,788 189,791 202,791 216,793 229,794 242,795 255,795 269,794 282,798 295,799 309,795 322,795 335,797 348,795 362,793 375,788 388,785 402,778 415,772 428,771 441,771 455,767 468,764 481,765 495,763 508,764 521,767 534,768 548,767 561,762 574,761 588,762 601,762 614,757 627,759 641,760 654,760 667,763 680,765 694,769 707,769 720,773 734,772 747,775 760,771 773,772 787,775 800,777 813,779 827,774 840,769 853,768 866,766 880,768 893,772 906,771 920,769 933,767 946,766 959,766 973,769 986,775 999,777 1012,777 1026,781 1039,781 1052,782 1066,784 1079,782 1092,781 1105,778 1119,780 1132,781 1145,778 1159,774 1172,776 1185,778 1198,780 1212,782 1225,780 1238,776 1252,775 1265,778 1278,778 1291,784 1305,785 1318,785 1331,784 1345,785 1358,783 1371,785 1384,791 1398,790 1411,790 1424,785 1438,784 1451,785 1464,782 1477,777 1491,775 1504,767 1517,760 1530,760 1544,754 1557,756 1570,754 1584,754 1597,748 1610,747 1623,747 1637,748 1650,749 1650,900 -50,900" fill="url(#m3)"/></svg><div class="bw"><img id="blogo" alt="" hidden><div id="bname">Encounter</div></div></div>
 <div id="player"><button id="exit">Back to home</button><iframe id="frame" allow="gamepad; fullscreen; autoplay" title="Game"></iframe></div>
 
 <script>
 /* Games, name and build number live in games.json. This file rarely needs editing. */
 const $=id=>document.getElementById(id), rail=$("rail");
+const setVh=()=>document.documentElement.style.setProperty("--vh",((window.visualViewport&&visualViewport.height)||innerHeight)/100+"px");
+setVh();addEventListener("resize",setVh);addEventListener("orientationchange",()=>setTimeout(setVh,250));if(window.visualViewport)visualViewport.addEventListener("resize",setVh);
 const LS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch{return d}};
 const SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}if(k==="lib"||k==="time")syncUp()};
 let M={name:"Console",build:0,games:[]}, items=[], sel=0, started=0, playing=null;
@@ -148,8 +192,8 @@ async function loadManifest(manual){
   if(window.EMBED)M=EMBED.manifest;
   else try{const r=await fetch("games.json",{cache:"no-store"});if(!r.ok)throw 0;M=await r.json();SV("manifest",M);online=true}
   catch{const c=LS("manifest",null);if(c)M=c;else toast("Can’t load games.json. Open this through a web server, not as a plain file.")}
-  $("brand").textContent=M.name;$("bname").textContent=M.name;if(M.logo){const l=$("blogo");l.onerror=()=>{l.hidden=true};l.onload=()=>{$("bname").hidden=true};l.src=window.EMBED&&EMBED.files[M.logo]?EMBED.files[M.logo]:M.logo;l.hidden=false}document.title=M.name;
-  $("ver").textContent="Build "+M.build+(window.EMBED?" · standalone":online?" · online":" · offline");
+  $("brand").textContent=M.name;$("bname").textContent=M.name;if(M.logo){const l=$("blogo");l.onerror=()=>{l.hidden=true};l.onload=()=>{if(M.logoHasName)$("bname").hidden=true;else{l.style.width="auto";l.style.height="calc(var(--vh,1vh)*50)"}};l.src=window.EMBED&&EMBED.files[M.logo]?EMBED.files[M.logo]:M.logo;l.hidden=false}document.title=M.name;
+  $("ver").textContent=(M.product?M.product+" · ":"")+"Build "+M.build+(window.EMBED?" · standalone":online?" · online":" · offline");
   buildItems();
   if(online)fixPaths().then(c=>{if(c){SV("manifest",M);buildItems()}});
   if(!authInit.d){authInit.d=1;authInit()}
@@ -181,7 +225,7 @@ function render(){
   items.forEach((g,i)=>{
     const t=document.createElement("button");
     t.className="tile"+(g.settings||g.store||g.create?" gear":"");t.setAttribute("role","option");t.setAttribute("aria-label",g.name);t.style.setProperty("--i",i);
-    t.style.setProperty("--c",g.glow||"#194153");
+    t.style.setProperty("--c",g.glow||"#173a68");
     t.innerHTML=(g.settings?"⚙":g.store?"🛒":g.create?"🛠":(g.cover?`<img src="${esc(window.EMBED?EMBED.files[g.cover]:g.cover)}" alt="" onerror="this.remove()">`:""))+`<span class="name">${esc(g.name)}</span>`;
     t.onclick=()=>sel===i?act():select(i);
     rail.appendChild(t);
@@ -195,7 +239,7 @@ function select(i,quiet){
   const g=items[sel]; if(!g)return;
   const h=$("hero");h.classList.remove("in");
   if(g.cover){h.style.backgroundImage='url("'+String(window.EMBED?EMBED.files[g.cover]:g.cover).replace(/"/g,"%22")+'")';void h.offsetWidth;h.classList.add("in")}
-  document.documentElement.style.setProperty("--glow",g.glow||"#6cc8ec");
+  document.documentElement.style.setProperty("--glow",g.glow||"#5fd6f5");
   const sp=g.settings||g.store||g.create,played=sp?"":fmt(plays(g));
   $("info").innerHTML=`<h1>${esc(g.name)}</h1><p>${esc(g.tagline)}</p><div class="meta"><button class="play" id="go">${sp?"Open":"Play"}</button>`+(sp?"":`<span class="chip">${esc(g.genre)}</span><span class="chip">${esc(g.players)}</span>${g.by?`<span class="chip">by ${esc(g.by)}</span>`:""}`)+(played?`<span class="chip">${played}</span>`:"")+`</div>`;
   $("go").onclick=act;
@@ -361,7 +405,7 @@ async function buy(g){
     toast("Starting payment...");
     const o=(await fb.functions().httpsCallable("createOrder")({gameId:g.id})).data;
     if(!window.Razorpay)await loadJs("https://checkout.razorpay.com/v1/checkout.js");
-    new Razorpay({key:o.key,amount:o.amount,currency:o.currency,order_id:o.orderId,name:M.name,description:g.name,prefill:{email:user.email,name:user.name},theme:{color:"#6cc8ec"},
+    new Razorpay({key:o.key,amount:o.amount,currency:o.currency,order_id:o.orderId,name:M.name,description:g.name,prefill:{email:user.email,name:user.name},theme:{color:"#5fd6f5"},
       handler:()=>{toast("Payment received. Unlocking your game...");pollOwned(g.id)}}).open();
   }catch(x){toast((x&&x.message)||"Could not start payment.")}
 }
@@ -398,7 +442,8 @@ $("upd").onclick=()=>{toast("Checking…");loadManifest(true)};
 
 addEventListener("keydown",e=>{
   const inSet=!!ovOpen();
-  if(e.key==="Escape"){inSet?closeOv():home();return}
+  const isBack=e.key==="Escape"||e.key==="GoBack"||e.key==="BrowserBack"||[4,461,10009].includes(e.keyCode)||(e.key==="Backspace"&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName));
+  if(isBack){e.preventDefault();inSet?closeOv():home();return}
   if(inSet||$("player").classList.contains("on"))return;
   if(e.key==="ArrowRight"){select(sel+1);e.preventDefault()}
   else if(e.key==="ArrowLeft"){select(sel-1);e.preventDefault()}
@@ -407,10 +452,12 @@ addEventListener("keydown",e=>{
 
 /* ===== Creator publishing: reviewed by hand, no server needed ===== */
 const esc=x=>String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const CR=()=>Object.assign({fee:"$10",feeUrl:"",email:"",rules:[]},M.creator||{});
+const CR=()=>Object.assign({fee:"Free",feeUrl:"",email:"",rules:[]},M.creator||{});
+const crFree=c=>!c.fee||/free/i.test(c.fee);
 function openCreate(){
-  const c=CR();
-  $("crintro").textContent="Anyone can publish. A one-time "+c.fee+" fee per game keeps Encounter free of copies and mass-produced games.";
+  const c=CR(),free=crFree(c);
+  $("crintro").textContent=free?"Anyone can publish, and it is free for now. Every game is reviewed by hand before it goes live.":"Anyone can publish. A one-time "+c.fee+" fee per game keeps Encounter free of copies and mass-produced games.";
+  $("crpay").hidden=free;$("creceipt").parentElement.hidden=free;
   $("crules").innerHTML=c.rules.map(r=>"<li>"+esc(r)+"</li>").join("");
   $("crpay").textContent="Pay "+c.fee+" fee";$("crmsg").textContent="";
   $("create").classList.add("on");$("crpay").focus();
@@ -420,14 +467,14 @@ function crCheck(){
   if(!v("cgame")||!v("cdesc")||!v("cgenre")||!v("cby"))return "Fill in the game name, description, genre and your name.";
   if(!/^\S+@\S+\.\S+$/.test(v("cmail")))return "Enter a valid contact email.";
   if(!/^https:\/\/\S+$/.test(v("clink")))return "The game link must start with https://";
-  if(c.feeUrl&&!v("creceipt"))return "Enter your payment receipt number. Pay the fee first.";
+  if(!crFree(c)&&c.feeUrl&&!v("creceipt"))return "Enter your payment receipt number. Pay the fee first.";
   if(!$("ck1").checked||!$("ck2").checked||!$("ck3").checked)return "Please tick all three boxes.";
   if(!c.email)return "Submissions are not open yet.";
   return "";
 }
 function buildSubmission(){
   const v=id=>$(id).value.trim(),c=CR();
-  const body=["GAME SUBMISSION","Game: "+v("cgame"),"Description: "+v("cdesc"),"Genre: "+v("cgenre"),"By: "+v("cby"),"Email: "+v("cmail"),"Play link: "+v("clink"),"Payment receipt: "+(v("creceipt")||"(none)"),"Confirmed: I own everything in this game, it is not a copy, and I accept the rules."+(user?"\nEncounter account: "+user.email:"")].join("\n");
+  const body=["GAME SUBMISSION","Game: "+v("cgame"),"Description: "+v("cdesc"),"Genre: "+v("cgenre"),"By: "+v("cby"),"Email: "+v("cmail"),"Play link: "+v("clink"),(crFree(c)?"Payment: none (free publishing)":"Payment receipt: "+(v("creceipt")||"(none)")),"Confirmed: I own everything in this game, it is not a copy, and I accept the rules."+(user?"\nEncounter account: "+user.email:"")].join("\n");
   return{to:c.email,subject:"Encounter game submission: "+v("cgame"),body};
 }
 $("crpay").onclick=()=>{const c=CR();if(!c.feeUrl)return $("crmsg").textContent="The fee payment link is not set up yet.";window.open(c.feeUrl,"_blank","noopener")};
@@ -439,6 +486,42 @@ $("crsend").onclick=()=>{
 };
 $("crclose").onclick=closeOv;
 
+/* ===== Controller test screen and performance test ===== */
+const PADN=["A","B","X","Y","LB","RB","LT","RT","Select","Start","L3","R3","Up","Down","Left","Right","Home"];
+const getPad=()=>{try{return[...(navigator.getGamepads?navigator.getGamepads():[])].find(Boolean)||null}catch{return null}};
+const padOpen=()=>$("padscreen").classList.contains("on");
+function openPad(){
+  const g=$("padgrid");if(!g.children.length)PADN.forEach(n=>{const c=document.createElement("span");c.className="chip";c.textContent=n;g.appendChild(c)});
+  $("padscreen").classList.add("on");$("padclose").focus();padLoop();
+}
+function padLoop(){
+  if(!padOpen())return;
+  const p=getPad(),ch=$("padgrid").children;
+  $("padname").textContent=p?p.id.slice(0,70):"No controller found";
+  $("padhelp").textContent=p?(p.mapping==="standard"?"Press buttons to test them. Hold Select and Start together to close.":"This controller uses a non-standard layout, so some names may be wrong."):"Connect a Bluetooth or USB controller, then press any button on it.";
+  for(let i=0;i<ch.length;i++)ch[i].classList.toggle("on",!!(p&&p.buttons[i]&&p.buttons[i].pressed));
+  $("padaxes").textContent=p?"Left stick "+(p.axes[0]||0).toFixed(1)+", "+(p.axes[1]||0).toFixed(1)+"   Right stick "+(p.axes[2]||0).toFixed(1)+", "+(p.axes[3]||0).toFixed(1):"";
+  requestAnimationFrame(padLoop);
+}
+$("padbtn").onclick=()=>{closeOv();openPad()};
+$("padclose").onclick=closeOv;
+function perfTest(){
+  const out=$("perfout");out.hidden=false;out.textContent="Testing for 3 seconds...";
+  const cv=document.createElement("canvas");cv.width=640;cv.height=360;cv.style.cssText="position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;pointer-events:none";document.body.appendChild(cv);
+  const g=cv.getContext("2d"),P=Array.from({length:1200},()=>({x:Math.random()*640,y:Math.random()*360,vx:Math.random()*4-2,vy:Math.random()*4-2}));
+  let f=0;const t0=performance.now();
+  (function step(){
+    g.clearRect(0,0,640,360);
+    for(const p of P){p.x=(p.x+p.vx+640)%640;p.y=(p.y+p.vy+360)%360;g.fillStyle="hsl("+(p.x/2)+",80%,60%)";g.fillRect(p.x,p.y,12,12)}
+    f++;
+    if(performance.now()-t0<3000)return requestAnimationFrame(step);
+    cv.remove();const fps=Math.round(f*1000/(performance.now()-t0));let gl=false;
+    try{gl=!!document.createElement("canvas").getContext("webgl")}catch{}
+    out.textContent=fps+" fps · "+(gl?"3D supported":"3D not supported")+" · "+(fps>=50?"Good: should run smoothly":fps>=30?"OK: turn on Performance mode":"Low: use Performance mode and expect lag");
+  })();
+}
+$("perfbtn").onclick=perfTest;
+
 /* Old-phone friendly performance mode, fullscreen, battery, keep screen awake */
 const lowEnd=(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);
 const isLite=()=>document.documentElement.classList.contains("lite");
@@ -447,8 +530,10 @@ const liteLabel=()=>$("lite").textContent="Performance mode: "+(isLite()?"On":"O
 $("lite").onclick=()=>{SV("lite",!isLite());applyLite();liteLabel();ok()};
 $("fs").onclick=async()=>{
   try{
-    if(document.fullscreenElement)await document.exitFullscreen();
-    else{await document.documentElement.requestFullscreen();if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(()=>{})}
+    const d=document.documentElement;
+    if(!(d.requestFullscreen||d.webkitRequestFullscreen))return toast("On iPhone and iPad: tap Share, then Add to Home Screen, to open Encounter full screen.");
+    if(document.fullscreenElement||document.webkitFullscreenElement)await(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+    else{await(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(()=>{})}
   }catch{toast("Fullscreen is not available in this browser.")}
 };
 let WL=null;
@@ -466,7 +551,10 @@ function poll(){
     const b=i=>p.buttons[i]&&p.buttons[i].pressed,x=p.axes[0]||0,y=p.axes[1]||0,now=performance.now();
     const inSet=!!ovOpen(),inGame=$("player").classList.contains("on");
     const H=(b(15)||x>.6)?1:(b(14)||x<-.6)?-1:0, V=(b(13)||y>.6)?1:(b(12)||y<-.6)?-1:0;
-    if(!inGame&&now-lastMove>220&&(H||V)){
+    const dk=H+","+V;if(!(H||V))poll.k=null;
+    const fresh=(H||V)&&dk!==poll.k,rep=(H||V)&&dk===poll.k&&now-poll.t>380&&now-lastMove>150;
+    if(fresh){poll.k=dk;poll.t=now}
+    if(!inGame&&(fresh||rep)){
       lastMove=now;
       if(inSet){
         const f=[...ovOpen().querySelectorAll("input,button:not(:disabled)")],i=f.indexOf(document.activeElement);
@@ -474,9 +562,9 @@ function poll(){
         else if(document.activeElement===$("bright")){const r=$("bright");r.value=+r.value+H*5;r.oninput({target:r})}
       }else if(H)select(sel+H);
     }
-    if(b(0)&&!prev.a&&!inGame){inSet?document.activeElement.click():act()}
-    if(b(1)&&!prev.b&&inSet)closeOv();
-    if(b(8)&&b(9)&&!prev.s)home();
+    if(b(0)&&!prev.a&&!inGame&&!padOpen()){inSet?document.activeElement.click():act()}
+    if(b(1)&&!prev.b&&inSet&&!padOpen())closeOv();
+    if(b(8)&&b(9)&&!prev.s){home();if(padOpen())closeOv()}
     prev={a:b(0),b:b(1),s:b(8)&&b(9)};
   }
   requestAnimationFrame(poll);

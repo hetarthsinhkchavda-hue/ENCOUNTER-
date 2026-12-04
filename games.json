@@ -1,6 +1,6 @@
 {
   "name": "Encounter",
-  "build": 17,
+  "build": 19,
   "games": [
     {
       "id": "drift-king",
@@ -29,11 +29,11 @@
   "payments": "disabled",
   "currency": "₹",
   "creator": {
-    "fee": "$10",
+    "fee": "Free",
     "feeUrl": "",
     "email": "",
     "rules": [
-      "Each game needs a one-time $10 fee, which is not refunded. It pays for review and keeps Encounter free of copied and mass-produced games.",
+      "Publishing is free for now. Every game is reviewed by hand, and Encounter may add a one-time publishing fee for new games in the future.",
       "You must own, or have written permission for, everything in your game: code, art, music, sounds, names and logos.",
       "No copyrighted or trademarked material, such as other companies’ characters, brands, songs or logos. Encounter is not responsible for anything creators include in their games.",
       "No copies or clones of another game’s code, art, design or distinctive ideas. Games that copy others will be rejected or removed.",
@@ -43,5 +43,7 @@
       "Selling games opens when Encounter payments launch. Until then every game is free. You keep 100% of your sales until your game reaches 1,000 players (1,000 different accounts that have played it). After that Encounter takes 10% of each sale. Payment fees and taxes are separate."
     ]
   },
-  "logo": "logo.jpg"
+  "logo": "logo.png",
+  "logoHasName": false,
+  "product": "Encounter One"
 }
