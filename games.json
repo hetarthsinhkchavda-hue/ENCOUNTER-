@@ -1,6 +1,6 @@
 {
   "name": "Encounter",
-  "build": 19,
+  "build": 20,
   "games": [
     {
       "id": "drift-king",
@@ -29,21 +29,52 @@
   "payments": "disabled",
   "currency": "₹",
   "creator": {
-    "fee": "Free",
-    "feeUrl": "",
-    "email": "",
+    "formUrl": "",
+    "fields": {
+      "name": "",
+      "tagline": "",
+      "genre": "",
+      "by": "",
+      "url": "",
+      "cover": "",
+      "email": ""
+    },
+    "listUrl": "",
+    "guide": [
+      "Make a web game: HTML, CSS and JavaScript (WebGL is fine). It must open straight into the game from one https link, with no login.",
+      "Host it on its own address, for example GitHub Pages, Netlify or Cloudflare Pages. Encounter blocks links on the same address as the launcher.",
+      "Let your page be shown inside a frame. Do not send headers such as X-Frame-Options: DENY. Use Test link on the publish screen to check.",
+      "Fill the whole window and handle screen size changes. Players use phones, tablets and TVs, mostly in landscape.",
+      "Support touch and keyboard. Also support the Gamepad API (standard layout: A is button 0, B is 1, D-pad is 12 to 15, left stick is axes 0 and 1) so TV and controller players can play.",
+      "Start fast: playable within a few seconds, under about 20 MB, and 30 frames per second or more on a low-end Android phone. Check a phone with Encounter’s Performance test in Settings.",
+      "Your game runs in a locked box: it cannot reach the launcher, open new tabs, redirect the page, or use the camera, microphone or location. Do not use alert() or popups.",
+      "Save progress with localStorage only. Do not collect personal data or use ads or trackers.",
+      "Add a pause button and a clear way to quit. Browser fullscreen may not work inside the frame, so design your game to fill it.",
+      "Cover image (optional): square, about 600 by 600, under 300 KB, JPG or PNG, at an https link. Without one, Encounter shows a coloured tile with your game’s first letter.",
+      "Pick an honest name and description. Do not imitate famous games or brands."
+    ],
     "rules": [
-      "Publishing is free for now. Every game is reviewed by hand, and Encounter may add a one-time publishing fee for new games in the future.",
+      "Publishing is free. Your game goes live in Store, Community games, right away. Encounter does not check games before they appear.",
       "You must own, or have written permission for, everything in your game: code, art, music, sounds, names and logos.",
       "No copyrighted or trademarked material, such as other companies’ characters, brands, songs or logos. Encounter is not responsible for anything creators include in their games.",
-      "No copies or clones of another game’s code, art, design or distinctive ideas. Games that copy others will be rejected or removed.",
-      "Web games only (HTML and JavaScript) that work on a phone and on a handheld with touch or controller. No malware, hidden tracking, crypto mining or collecting players’ personal data.",
-      "No gambling or real-money games, and nothing illegal, hateful or harmful to children. Describe your game honestly.",
-      "Every game is reviewed and tested by Encounter. Approved games are hosted by Encounter, and updates are reviewed again before going live. Encounter may remove any game that breaks these rules or on a rights holder’s complaint.",
-      "Selling games opens when Encounter payments launch. Until then every game is free. You keep 100% of your sales until your game reaches 1,000 players (1,000 different accounts that have played it). After that Encounter takes 10% of each sale. Payment fees and taxes are separate."
+      "Your game must be your own original idea. No copies or clones of another game’s code, art, design or distinctive ideas.",
+      "No malware, hidden tracking, crypto mining, popups or redirects. Do not ask players for passwords, personal details or money.",
+      "No gambling or real-money games, and nothing illegal, hateful, sexual or harmful to children. Describe your game honestly.",
+      "Every game on Encounter is free for players. No ads, payments or in-game purchases for now.",
+      "Anyone can report a game. Encounter can hide or remove any game at any time, for example if it is reported, broken or breaks these rules."
     ]
   },
   "logo": "logo.png",
   "logoHasName": false,
-  "product": "Encounter One"
+  "product": "Encounter One",
+  "accounts": false,
+  "contactEmail": "",
+  "report": {
+    "formUrl": "",
+    "fields": {
+      "link": "",
+      "problem": "",
+      "email": ""
+    }
+  }
 }

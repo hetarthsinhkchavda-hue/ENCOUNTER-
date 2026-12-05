@@ -119,23 +119,31 @@ html.lite .app::before,html.lite .app::after{display:none}
 .bw{position:relative;z-index:2}
 @keyframes sceneIn{from{opacity:0;transform:translateY(26px) scale(1.04)}to{opacity:1;transform:none}}
 html.lite #bscene{animation:none}
+.sheet select{background:var(--ink);border:1px solid #fff3;border-radius:10px;padding:8px 12px;color:var(--text);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+.sheet h3{font:700 13px 'Chakra Petch',sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);margin:2px 0 0}
+.tile .init{position:absolute;inset:0;display:grid;place-items:center;font:700 calc(var(--s)*.5) 'Chakra Petch',sans-serif;color:#ffffffd9;text-shadow:0 0 22px #0009}
+.sb{display:grid;gap:6px}
+.sh{padding:8px 4px 0}.sh b{display:block;text-transform:uppercase;letter-spacing:.06em;color:var(--amber)}.sh small{display:block;color:var(--mute);font-size:12px}
+.sinit{display:grid;place-items:center;aspect-ratio:1;border-radius:8px;background:linear-gradient(145deg,var(--c),#07182f);font:700 22px 'Chakra Petch',sans-serif;color:#fff}
+.play.alt{background:#000a;color:var(--text)}
 </style>
 </head>
 <body>
 <div id="hero"></div><div class="bg"></div>
 <div class="app">
-  <header><div class="logo" id="brand">Encounter</div><div class="status"><button class="chip" id="acctbtn" style="border:0;cursor:pointer;font:inherit">Sign in</button><span id="bat"></span><span id="clock"></span><span id="pad">No controller</span></div></header>
+  <header><div class="logo" id="brand">Encounter</div><div class="status"><button class="chip" id="acctbtn" hidden style="border:0;cursor:pointer;font:inherit">Sign in</button><span id="bat"></span><span id="clock"></span><span id="pad">No controller</span></div></header>
   <main><div class="rail" id="rail" role="listbox" aria-label="Games"></div><div class="info" id="info"></div></main>
   <footer><span><b>◀ ▶</b>Browse</span><span><b>A</b>Play</span><span><b>Select+Start</b>Exit game</span></footer>
 </div>
 <div class="ov" id="settings"><div class="sheet" role="dialog" aria-label="Settings">
   <h2>Settings</h2>
-  <button class="btn alt" id="sacct">Sign in / Create account</button>
+  <button class="btn alt" id="sacct" hidden>Sign in / Create account</button>
   <label>Brightness<input type="range" id="bright" min="30" max="100" value="100"></label>
   <div class="chip" id="ver"></div>
   <div class="row"><button class="btn alt" id="lite">Performance mode: Off</button><button class="btn alt" id="fs">Fullscreen</button></div>
   <div class="row"><button class="btn alt" id="padbtn">Controller</button><button class="btn alt" id="perfbtn">Performance test</button></div>
   <div class="chip" id="perfout" hidden></div>
+  <div class="row"><button class="btn alt" id="reportbtn">Report a game</button><button class="btn alt" id="contactbtn">Contact us</button></div>
   <div class="row"><button class="btn" id="upd">Check for updates</button><button class="btn alt" id="snd">Sound: On</button><button class="btn alt" id="close">Close</button></div>
 </div></div>
 <div class="ov" id="store"><div class="sheet wide" role="dialog" aria-label="Store"><h2>Store</h2><input type="search" id="ssearch" placeholder="Search games" aria-label="Search games"><div id="slist"></div><div class="row"><button class="btn alt" id="sclose">Close</button></div></div></div>
@@ -146,19 +154,35 @@ html.lite #bscene{animation:none}
 <div id="amsg" role="alert"></div>
 <div class="row"><button class="btn" id="ain">Log in</button><button class="btn alt" id="aup">Create account</button><button class="btn alt" id="afor">Forgot password?</button><button class="btn alt" id="aresend">Resend verification email</button><button class="btn alt" id="aout">Log out</button><button class="btn alt" id="aclose">Close</button></div></div></div>
 <div class="ov" id="create"><div class="sheet wide" role="dialog" aria-label="Publish your game"><h2>Publish your game</h2>
-<p class="mut" id="crintro"></p><ul class="rules" id="crules"></ul>
+<p class="mut">Free. Your game appears in Store, Community games, with no waiting. Read the Developer Guide first so it runs well on Encounter.</p>
+<div class="row"><button class="btn" id="crguide">Developer guide</button></div>
 <label>Game name<input type="text" id="cgame" maxlength="40"></label>
 <label>One-line description<input type="text" id="cdesc" maxlength="90"></label>
 <label>Genre<input type="text" id="cgenre" maxlength="24" placeholder="Racing, Puzzle, Shooter"></label>
 <label>Your name or studio<input type="text" id="cby" maxlength="30"></label>
-<label>Contact email<input type="email" id="cmail"></label>
-<label>Link where we can play your game (https)<input type="text" id="clink"></label>
-<label>Payment receipt number<input type="text" id="creceipt" maxlength="60" placeholder="pay_..."></label>
+<label>Contact email (kept private)<input type="email" id="cmail"></label>
+<label>Link to play your game (https)<input type="text" id="clink"></label>
+<label>Cover image link (optional, https)<input type="text" id="ccover"></label>
 <label class="ck"><input type="checkbox" id="ck1"> I made this game and own everything in it</label>
-<label class="ck"><input type="checkbox" id="ck2"> It is not a copy of another game’s code, art or ideas</label>
-<label class="ck"><input type="checkbox" id="ck3"> I accept the rules above</label>
+<label class="ck"><input type="checkbox" id="ck2"> It is my original idea, not a copy of another game’s code, art or ideas</label>
+<label class="ck"><input type="checkbox" id="ck3"> I accept the rules in the Developer Guide</label>
 <div class="msg" id="crmsg" role="alert"></div>
-<div class="row"><button class="btn" id="crpay">Pay fee</button><button class="btn" id="crsend">Send for review</button><button class="btn alt" id="crclose">Close</button></div></div></div>
+<div class="row"><button class="btn" id="crsend">Publish my game</button><button class="btn alt" id="crtest">Test link</button><button class="btn alt" id="crclose">Close</button></div></div></div>
+<div class="ov" id="devguide"><div class="sheet wide" role="dialog" aria-label="Developer guide"><h2>Developer guide</h2>
+<h3>Make your game run on Encounter</h3><ul class="rules" id="gtips"></ul>
+<h3>Rules for every game</h3><ul class="rules" id="grules"></ul>
+<div class="row"><button class="btn alt" id="gclose">Close</button></div></div></div>
+<div class="ov" id="report"><div class="sheet wide" role="dialog" aria-label="Report a game"><h2>Report a game</h2>
+<p class="mut">Tell us about a game that is broken, copied or unsafe.</p>
+<label>Game link or name<input type="text" id="rlink" maxlength="300"></label>
+<label>What is the problem?<select id="rtype"><option>Broken or does not load</option><option>Copied from another game</option><option>Unsafe or harmful</option><option>Other</option></select></label>
+<label>Details<input type="text" id="rtext" maxlength="300"></label>
+<label>Your email<input type="email" id="rmail"></label>
+<div class="msg" id="rmsg" role="alert"></div>
+<div class="row"><button class="btn" id="rsend">Send report</button><button class="btn alt" id="rclose">Close</button></div></div></div>
+<div class="ov" id="warn"><div class="sheet" role="dialog" aria-label="Community game"><h2>Community game</h2>
+<p class="mut">This game was made by someone else and is not checked by Encounter. It runs in a protected box. Never type passwords or personal details inside a game. You can report a problem at any time.</p>
+<div class="row"><button class="btn" id="wplay">Play anyway</button><button class="btn alt" id="wcancel">Cancel</button></div></div></div>
 <div class="ov" id="padscreen"><div class="sheet wide" role="dialog" aria-label="Controller"><h2>Controller</h2>
 <div class="chip" id="padname">No controller found</div>
 <p class="mut" id="padhelp">Connect a Bluetooth or USB controller, then press any button on it.</p>
@@ -196,7 +220,9 @@ async function loadManifest(manual){
   $("ver").textContent=(M.product?M.product+" · ":"")+"Build "+M.build+(window.EMBED?" · standalone":online?" · online":" · offline");
   buildItems();
   if(online)fixPaths().then(c=>{if(c){SV("manifest",M);buildItems()}});
-  if(!authInit.d){authInit.d=1;authInit()}
+  $("acctbtn").hidden=!acctOn();$("sacct").hidden=!acctOn();
+  if(acctOn()&&!authInit.d){authInit.d=1;authInit()}
+  loadCommunity();
   const prev=LS("build",null);
   if(online&&prev!==null&&prev!==M.build)toast("Updated to build "+M.build);
   else if(manual)toast(online?"Already up to date (build "+M.build+")":"No connection. Using saved games.");
@@ -226,7 +252,7 @@ function render(){
     const t=document.createElement("button");
     t.className="tile"+(g.settings||g.store||g.create?" gear":"");t.setAttribute("role","option");t.setAttribute("aria-label",g.name);t.style.setProperty("--i",i);
     t.style.setProperty("--c",g.glow||"#173a68");
-    t.innerHTML=(g.settings?"⚙":g.store?"🛒":g.create?"🛠":(g.cover?`<img src="${esc(window.EMBED?EMBED.files[g.cover]:g.cover)}" alt="" onerror="this.remove()">`:""))+`<span class="name">${esc(g.name)}</span>`;
+    t.innerHTML=(g.settings?"⚙":g.store?"🛒":g.create?"🛠":(g.cover?`<img src="${esc(window.EMBED?EMBED.files[g.cover]:g.cover)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="init">${esc((g.name||"?").charAt(0))}</span>`))+`<span class="name">${esc(g.name)}</span>`;
     t.onclick=()=>sel===i?act():select(i);
     rail.appendChild(t);
   });
@@ -243,6 +269,7 @@ function select(i,quiet){
   const sp=g.settings||g.store||g.create,played=sp?"":fmt(plays(g));
   $("info").innerHTML=`<h1>${esc(g.name)}</h1><p>${esc(g.tagline)}</p><div class="meta"><button class="play" id="go">${sp?"Open":"Play"}</button>`+(sp?"":`<span class="chip">${esc(g.genre)}</span><span class="chip">${esc(g.players)}</span>${g.by?`<span class="chip">by ${esc(g.by)}</span>`:""}`)+(played?`<span class="chip">${played}</span>`:"")+`</div>`;
   $("go").onclick=act;
+  if(g.community){const meta=$("info").querySelector(".meta"),cm=document.createElement("span");cm.className="chip";cm.textContent="Community";meta.appendChild(cm);const rb=document.createElement("button");rb.className="play alt";rb.id="rep";rb.textContent="Report";rb.onclick=()=>openReport(g.url+" ("+g.name+")");meta.appendChild(rb)}
 }
 function act(){ok();items[sel]&&(items[sel].settings?openSettings():items[sel].store?openStore():items[sel].create?openCreate():launch())}
 async function src(u){if(!window.EMBED||!EMBED.files[u])return u;const b=atob(EMBED.files[u]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return URL.createObjectURL(new Blob([a],{type:"text/html"}))}
@@ -262,6 +289,7 @@ async function launch(){
     playing=null;buildItems();select(Math.max(0,items.findIndex(x=>x.id===g.id)),true);
     if(r&&r.error)toast(r.error);return;
   }
+  if(g.community&&!LS("warned",false)){openWarn();return}
   if(!g.url)return toast(g.name+" has no file linked in games.json.");
   playing=g;started=Date.now();
   let u=g.url;const fr=$("frame");
@@ -278,6 +306,7 @@ async function launch(){
 function home(){
   if(!$("player").classList.contains("on"))return;
   $("player").classList.remove("on");$("frame").src="about:blank";
+  if(home.back){home.back=false;setTimeout(openCreate,50)}
   if(playing){const t=LS("time",{});t[playing.id]=(t[playing.id]||0)+(Date.now()-started)/1000;SV("time",t);const pid=playing.id;playing=null;buildItems();select(Math.max(0,items.findIndex(x=>x.id===pid)),true)}
 }
 function openSettings(){sndLabel();liteLabel();$("bright").value=LS("bright",100);$("settings").classList.add("on");$("bright").focus()}
@@ -288,17 +317,18 @@ $("close").onclick=closeSettings;$("exit").onclick=home;
 /* ===== Accounts and store ===== */
 let user=null,owned=[],fb=null,linkG=null,linkT=0;
 const live=()=>!!(M.firebase&&M.firebase.apiKey)&&/^https?:$/.test(location.protocol);
+const acctOn=()=>M.accounts===true;
 const payOn=()=>M.payments==="razorpay"||M.payments==="links";
 const price=g=>g.price>0?(g.priceLabel||(M.currency||"₹")+g.price):"Free";
 let lib=LS("lib",null),sq="";
-const inLib=g=>(lib||M.games.map(x=>x.id)).includes(g.id),setLib=a=>{lib=a;SV("lib",a)},paid=g=>g.price>0&&!owned.includes(g.id);
+const inLib=g=>(lib||M.games.map(x=>x.id)).includes(g.id),setLib=a=>{lib=a;SV("lib",a)},paid=()=>false;
 const DID=(()=>{let d=LS("did",null);if(!d){d="d"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);try{localStorage.setItem("did",JSON.stringify(d))}catch{}}return d})();
 const plays=g=>(LS("time",{})[g.id]||0)+(LS("timeOthers",{})[g.id]||0),byPlays=a=>[...a].sort((x,y)=>plays(y)-plays(x));
 const ovOpen=()=>document.querySelector(".ov.on");
 function closeOv(){const o=ovOpen();if(!o)return;if(o.id==="settings")return closeSettings();back();o.classList.remove("on");rail.children[sel]&&rail.children[sel].focus()}
 const loadJs=u=>new Promise((r,j)=>{const e=document.createElement("script");e.src=u;e.onload=r;e.onerror=j;document.head.appendChild(e)});
 const nice=x=>({"auth/email-already-in-use":"That email already has an account. Try Log in.","auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"Wrong email or password.","auth/weak-password":"Password needs at least 6 characters.","auth/network-request-failed":"No connection. Try again.","auth/too-many-requests":"Too many tries. Wait a bit and try again.","auth/invalid-email":"That email does not look right."}[x&&x.code]||"Something went wrong. Try again.");
-function buildItems(){items=[...byPlays(M.games.filter(g=>inLib(g)&&!paid(g))),{store:true,name:"Store",tagline:"Browse, search and add games to your library."},{create:true,name:"Create",tagline:"Publish your own game on Encounter."},{settings:true,name:"Settings",tagline:"Account, brightness, sound and updates."}];render()}
+function buildItems(){items=[...byPlays([...M.games,...community].filter(g=>inLib(g)&&!paid(g))),{store:true,name:"Store",tagline:"Browse, search and add games to your library."},{create:true,name:"Create",tagline:"Publish your own game on Encounter."},{settings:true,name:"Settings",tagline:"Brightness, sound, controller and updates."}];render()}
 function paint(){const l=user?(user.name||user.email.split("@")[0]):"Sign in";$("acctbtn").textContent=l;$("sacct").textContent=user?"Account: "+l:"Sign in / Create account"}
 function doSync(){
   if(!(live()&&fb&&user))return Promise.resolve();
@@ -372,26 +402,24 @@ async function logout(){
 }
 function renderStore(focusId){
   const L=$("slist");L.innerHTML="";
-  const q=sq.trim().toLowerCase(),list=byPlays(M.games).filter(g=>!q||(g.name+" "+g.genre+" "+g.tagline).toLowerCase().includes(q));
-  list.forEach(g=>{
-    const i=inLib(g),pd=paid(g),pl=plays(g),c=document.createElement("div"),cv=window.EMBED?EMBED.files[g.cover]:g.cover;
+  const q=sq.trim().toLowerCase(),match=g=>!q||(g.name+" "+g.genre+" "+g.tagline+" "+(g.by||"")).toLowerCase().includes(q);
+  const card=g=>{
+    const i=inLib(g),pl=plays(g),c=document.createElement("div"),cv=window.EMBED?EMBED.files[g.cover]:g.cover;
     c.className="sc";
-    c.innerHTML=`${g.cover?`<img src="${esc(cv)}" alt="" onerror="this.remove()">`:"<span></span>"}<div><b>${esc(g.name)}</b><small>${esc(g.tagline)}</small><small>${esc(g.genre)} · ${esc(g.players)}${g.by?" · by "+esc(g.by):""}${g.type&&g.type!=="web"?" · Native app":""}${pl>=60?" · "+fmt(pl):""}</small></div>`;
-    const b=document.createElement("button");b.dataset.id=g.id;b.className="btn"+(i&&!pd?" alt":"");
-    b.textContent=pd?(live()&&!payOn()?"Coming soon":"Buy "+price(g)):i?"Remove":"Add to library";b.disabled=pd&&live()&&!payOn();
-    b.onclick=()=>{
-      if(pd)return buy(g);
-      const a=new Set(lib||M.games.map(x=>x.id));i?a.delete(g.id):a.add(g.id);setLib([...a]);
-      toast(g.name+(i?" removed from your library.":" added to your library."));buildItems();renderStore(g.id);
-    };
-    c.appendChild(b);L.appendChild(c);
-  });
-  const m=document.createElement("div");m.className="sc soon";
-  m.innerHTML=list.length&&q?"":list.length?"<div><b>More games soon</b><small>New releases appear here automatically.</small></div>":"<div><b>No games found</b><small>Try another word.</small></div>";
-  if(m.innerHTML)L.appendChild(m);
-  if(focusId){const b=L.querySelector('[data-id="'+CSS.escape(focusId)+'"]');b&&b.focus()}
+    c.innerHTML=`${g.cover?`<img src="${esc(cv)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="sinit" style="--c:${esc(g.glow||"#173a68")}">${esc((g.name||"?").charAt(0))}</span>`}<div><b>${esc(g.name)}</b><small>${esc(g.tagline)}</small><small>${esc(g.genre)} · ${esc(g.players)}${g.by?" · by "+esc(g.by):""}${g.type&&g.type!=="web"?" · Native app":""}${pl>=60?" · "+fmt(pl):""}</small></div>`;
+    const b=document.createElement("button");b.dataset.id=g.id;b.className="btn"+(i?" alt":"");b.textContent=i?"Remove":"Add to library";
+    b.onclick=()=>{const a=new Set(lib||M.games.map(x=>x.id));i?a.delete(g.id):a.add(g.id);setLib([...a]);toast(g.name+(i?" removed from your library.":" added to your library."));buildItems();renderStore(g.id)};
+    const w=document.createElement("div");w.className="sb";w.appendChild(b);
+    if(g.community){const r=document.createElement("button");r.className="btn alt";r.textContent="Report";r.onclick=()=>{closeOv();openReport(g.url+" ("+g.name+")")};w.appendChild(r)}
+    c.appendChild(w);L.appendChild(c);
+  };
+  const a=byPlays(M.games).filter(match),b2=byPlays(community).filter(match);
+  a.forEach(card);
+  if(b2.length){const h=document.createElement("div");h.className="sh";h.innerHTML="<b>Community games</b><small>Made by other people and not checked by Encounter. They run in a protected box. Report anything wrong.</small>";L.appendChild(h);b2.forEach(card)}
+  if(!a.length&&!b2.length){const m=document.createElement("div");m.className="sc soon";m.innerHTML="<div><b>No games found</b><small>Try another word.</small></div>";L.appendChild(m)}
+  if(focusId){const f=L.querySelector('[data-id="'+CSS.escape(focusId)+'"]');f&&f.focus()}
 }
-function openStore(){sq="";$("ssearch").value="";renderStore();$("store").classList.add("on");const b=$("slist").querySelector("button");b&&b.focus()}
+function openStore(){sq="";$("ssearch").value="";renderStore();$("store").classList.add("on");loadCommunity();const b=$("slist").querySelector("button");b&&b.focus()}
 async function buy(g){
   if(!user){toast("Sign in to buy games.");closeOv();openAcct();return}
   if(!live()){owned=[...owned,g.id];SV("demoOwned_"+user.email,owned);toast(g.name+" added. Test purchase, no money charged.");buildItems();renderStore();return}
@@ -450,41 +478,93 @@ addEventListener("keydown",e=>{
   else if(e.key==="Enter"&&e.target.tagName!=="BUTTON")act();
 });
 
-/* ===== Creator publishing: reviewed by hand, no server needed ===== */
+/* ===== Creator publishing: free and instant. Form -> Google Form -> published sheet -> Community games ===== */
 const esc=x=>String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const CR=()=>Object.assign({fee:"Free",feeUrl:"",email:"",rules:[]},M.creator||{});
-const crFree=c=>!c.fee||/free/i.test(c.fee);
-function openCreate(){
-  const c=CR(),free=crFree(c);
-  $("crintro").textContent=free?"Anyone can publish, and it is free for now. Every game is reviewed by hand before it goes live.":"Anyone can publish. A one-time "+c.fee+" fee per game keeps Encounter free of copies and mass-produced games.";
-  $("crpay").hidden=free;$("creceipt").parentElement.hidden=free;
-  $("crules").innerHTML=c.rules.map(r=>"<li>"+esc(r)+"</li>").join("");
-  $("crpay").textContent="Pay "+c.fee+" fee";$("crmsg").textContent="";
-  $("create").classList.add("on");$("crpay").focus();
+const CR=()=>Object.assign({formUrl:"",fields:{},listUrl:"",rules:[],guide:[]},M.creator||{});
+const RP=()=>Object.assign({formUrl:"",fields:{}},M.report||{});
+const cut=(x,n)=>String(x==null?"":x).trim().slice(0,n);
+const hash=x=>{let h=5381;for(let i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return h.toString(36)};
+const okUrl=u=>{try{const o=new URL(u);return o.origin!==location.origin&&(o.protocol==="https:"||(location.hostname==="localhost"&&o.hostname==="localhost"))}catch{return false}};
+let community=[],mine=LS("communityMine",[]);
+function toGame(r){
+  const url=cut(r.url,500);if(!okUrl(url)||!cut(r.name,40))return null;
+  const cv=cut(r.cover,500);
+  return{id:"c-"+hash(url),name:cut(r.name,40),tagline:cut(r.tagline,90),genre:cut(r.genre,24)||"Game",players:"Community game",by:cut(r.by,30),url,cover:/^https:\/\//i.test(cv)?cv:"",external:true,community:true,glow:["#5fd6f5","#7c9cff","#9b8cff","#4ee0b5","#ffb35f","#ff7aa8"][parseInt(hash(url),36)%6]};
 }
+function parseCsv(t){
+  const rows=[];let row=[],f="",q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===",")row.push(f),f="";
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(f);f="";if(row.some(x=>x.trim()))rows.push(row);row=[]}
+    else f+=c}
+  row.push(f);if(row.some(x=>x.trim()))rows.push(row);return rows;
+}
+function mergeCommunity(list){const seen=new Set(),out=[];for(const g of[...mine,...list]){if(!g||seen.has(g.id))continue;seen.add(g.id);out.push(g);if(out.length>=300)break}community=out}
+async function loadCommunity(){
+  const c=CR();
+  try{
+    if(c.listUrl){
+      const r=await fetch(c.listUrl,{cache:"no-store"});if(!r.ok)throw 0;
+      const list=parseCsv(await r.text()).filter(x=>!(String(x[0]).trim().toLowerCase()==="name"&&!/^https?:/i.test(String(x[4]||"").trim()))).map(x=>toGame({name:x[0],tagline:x[1],genre:x[2],by:x[3],url:x[4],cover:x[5]})).filter(Boolean);
+      SV("community",list);mergeCommunity(list);
+    }else mergeCommunity(LS("community",[]));
+  }catch{mergeCommunity(LS("community",[]))}
+  buildItems();if($("store").classList.contains("on"))renderStore();
+}
+async function sendForm(url,data){const fd=new FormData();for(const k in data)fd.append(k,data[k]);await fetch(url,{method:"POST",mode:"no-cors",body:fd})}
+function openCreate(){$("crmsg").textContent="";$("create").classList.add("on");$("crguide").focus()}
+const crVals=()=>{const v=id=>$(id).value.trim();return{name:v("cgame"),tagline:v("cdesc"),genre:v("cgenre"),by:v("cby"),email:v("cmail"),url:v("clink"),cover:v("ccover")}};
 function crCheck(){
-  const v=id=>$(id).value.trim(),c=CR();
-  if(!v("cgame")||!v("cdesc")||!v("cgenre")||!v("cby"))return "Fill in the game name, description, genre and your name.";
-  if(!/^\S+@\S+\.\S+$/.test(v("cmail")))return "Enter a valid contact email.";
-  if(!/^https:\/\/\S+$/.test(v("clink")))return "The game link must start with https://";
-  if(!crFree(c)&&c.feeUrl&&!v("creceipt"))return "Enter your payment receipt number. Pay the fee first.";
+  const v=crVals(),c=CR();
+  if(!v.name||!v.tagline||!v.genre||!v.by)return "Fill in the game name, description, genre and your name.";
+  if(!/^\S+@\S+\.\S+$/.test(v.email))return "Enter a valid contact email.";
+  if(!/^https:\/\/\S+$/.test(v.url)||!okUrl(v.url))return "The game link must start with https:// and be on its own address.";
+  if(v.cover&&!/^https:\/\/\S+$/.test(v.cover))return "The cover link must start with https://";
   if(!$("ck1").checked||!$("ck2").checked||!$("ck3").checked)return "Please tick all three boxes.";
-  if(!c.email)return "Submissions are not open yet.";
+  if(!c.formUrl||!c.fields||!c.fields.name||!c.fields.url)return "Publishing opens soon.";
   return "";
 }
-function buildSubmission(){
-  const v=id=>$(id).value.trim(),c=CR();
-  const body=["GAME SUBMISSION","Game: "+v("cgame"),"Description: "+v("cdesc"),"Genre: "+v("cgenre"),"By: "+v("cby"),"Email: "+v("cmail"),"Play link: "+v("clink"),(crFree(c)?"Payment: none (free publishing)":"Payment receipt: "+(v("creceipt")||"(none)")),"Confirmed: I own everything in this game, it is not a copy, and I accept the rules."+(user?"\nEncounter account: "+user.email:"")].join("\n");
-  return{to:c.email,subject:"Encounter game submission: "+v("cgame"),body};
-}
-$("crpay").onclick=()=>{const c=CR();if(!c.feeUrl)return $("crmsg").textContent="The fee payment link is not set up yet.";window.open(c.feeUrl,"_blank","noopener")};
-$("crsend").onclick=()=>{
+$("crsend").onclick=async()=>{
   const e=crCheck();$("crmsg").textContent=e;if(e)return;
-  const s=buildSubmission();ok();
-  $("crmsg").textContent="Your email app should open. Press send to finish.";
-  location.href="mailto:"+s.to+"?subject="+encodeURIComponent(s.subject)+"&body="+encodeURIComponent(s.body);
+  const v=crVals(),c=CR(),f=c.fields,d={};
+  for(const k of["name","tagline","genre","by","url","cover","email"])if(f[k])d[f[k]]=v[k];
+  try{await sendForm(c.formUrl,d)}catch{return $("crmsg").textContent="Could not publish. Check your connection and try again."}
+  const g=toGame(v);if(g){mine=[g,...mine.filter(x=>x.id!==g.id)].slice(0,20);SV("communityMine",mine);mergeCommunity(LS("community",[]))}
+  ok();["cgame","cdesc","cgenre","cby","cmail","clink","ccover"].forEach(id=>$(id).value="");["ck1","ck2","ck3"].forEach(id=>$(id).checked=false);
+  $("crmsg").textContent="Published! It is in Store, Community games, for you now and for everyone within a few minutes.";buildItems();
 };
+$("crtest").onclick=()=>{const l=$("clink").value.trim();if(!okUrl(l))return $("crmsg").textContent="Enter a valid https link on its own address first.";previewGame(l)};
+function previewGame(url){
+  const fr=$("frame");playing=null;home.back=true;closeOv();
+  fr.setAttribute("sandbox","allow-scripts allow-same-origin allow-pointer-lock allow-forms");fr.setAttribute("referrerpolicy","no-referrer");
+  fr.src=url;$("player").classList.add("on");
+}
 $("crclose").onclick=closeOv;
+let devFrom=null;
+function openGuide(from){const c=CR();$("gtips").innerHTML=c.guide.map(r=>"<li>"+esc(r)+"</li>").join("");$("grules").innerHTML=c.rules.map(r=>"<li>"+esc(r)+"</li>").join("");devFrom=from||null;$("devguide").classList.add("on");$("gclose").focus()}
+$("crguide").onclick=()=>{closeOv();openGuide("create")};
+$("gclose").onclick=()=>{closeOv();if(devFrom==="create"){devFrom=null;openCreate()}};
+function openReport(link){$("rlink").value=link||"";$("rmsg").textContent="";$("report").classList.add("on");$("rsend").focus()}
+$("rsend").onclick=async()=>{
+  const v=id=>$(id).value.trim(),r=RP(),f=r.fields||{},link=v("rlink"),mail=v("rmail"),problem=$("rtype").value+(v("rtext")?": "+v("rtext"):""),m=$("rmsg");
+  if(!link)return m.textContent="Add the game link or name.";
+  if(!/^\S+@\S+\.\S+$/.test(mail))return m.textContent="Enter your email so we can follow up.";
+  if(r.formUrl&&f.link&&f.problem){
+    const d={};d[f.link]=link;d[f.problem]=problem;if(f.email)d[f.email]=mail;
+    try{await sendForm(r.formUrl,d)}catch{return m.textContent="Could not send. Check your connection and try again."}
+    ok();m.textContent="Thank you. Your report was sent.";$("rtext").value="";return;
+  }
+  if(M.contactEmail){m.textContent="Your email app should open. Press send to finish.";location.href="mailto:"+M.contactEmail+"?subject="+encodeURIComponent("Encounter report")+"&body="+encodeURIComponent("Game: "+link+"\nProblem: "+problem+"\nMy email: "+mail);return}
+  m.textContent="Reporting opens soon.";
+};
+$("rclose").onclick=closeOv;
+$("reportbtn").onclick=()=>{closeOv();openReport("")};
+$("contactbtn").onclick=()=>{if(!M.contactEmail)return toast("Contact email coming soon.");location.href="mailto:"+M.contactEmail+"?subject="+encodeURIComponent("Encounter feedback")};
+function openWarn(){$("warn").classList.add("on");$("wplay").focus()}
+$("wplay").onclick=()=>{SV("warned",true);closeOv();launch()};
+$("wcancel").onclick=closeOv;
+mergeCommunity(LS("community",[]));
 
 /* ===== Controller test screen and performance test ===== */
 const PADN=["A","B","X","Y","LB","RB","LT","RT","Select","Start","L3","R3","Up","Down","Left","Right","Home"];
@@ -557,7 +637,7 @@ function poll(){
     if(!inGame&&(fresh||rep)){
       lastMove=now;
       if(inSet){
-        const f=[...ovOpen().querySelectorAll("input,button:not(:disabled)")],i=f.indexOf(document.activeElement);
+        const f=[...ovOpen().querySelectorAll("input,select,button:not(:disabled)")],i=f.indexOf(document.activeElement);
         if(V)f[(Math.max(i,0)+V+f.length)%f.length].focus();
         else if(document.activeElement===$("bright")){const r=$("bright");r.value=+r.value+H*5;r.oninput({target:r})}
       }else if(H)select(sel+H);
