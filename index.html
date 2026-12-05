@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Encounter">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Encounter</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -214,7 +214,7 @@ async function fixPaths(){
   return changed;
 }
 async function precache(){
-  const urls=[M.logo,"index.html","sw.js","games.json","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png",...M.games.flatMap(g=>[g.url,g.cover])].filter(Boolean);
+  const urls=[M.logo,"index.html","sw.js","games.json","manifest.webmanifest","icon-192.png","icon-512.png",...M.games.flatMap(g=>[g.url,g.cover])].filter(Boolean);
   try{const c=await caches.open("console-v1");
     await Promise.all(urls.map(u=>fetch(u,{cache:"no-store"}).then(r=>r.ok&&c.put(u,r)).catch(()=>{})));
   }catch{}
