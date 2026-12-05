@@ -515,7 +515,7 @@ async function loadCommunity(){
 async function sendForm(url,data){const fd=new FormData();for(const k in data)fd.append(k,data[k]);await fetch(url,{method:"POST",mode:"no-cors",body:fd})}
 function openCreate(){$("crmsg").textContent="";clearLinkErr();$("create").classList.add("on");$("crguide").focus()}
 const crVals=()=>{const v=id=>$(id).value.trim();return{name:v("cgame"),tagline:v("cdesc"),genre:v("cgenre"),by:v("cby"),email:v("cmail"),url:v("clink"),cover:v("ccover")}};
-const linkMsg=u=>!u?"Enter the link to your game. It must start with https://":!/^https:\/\/\S+$/.test(u)?"The link must start with https:// (no spaces).":!okUrl(u)?"The game link must be on its own address, not the same one as Encounter.":"";
+const linkMsg=u=>!u?"Enter the link to your game. It must start with https://":!/^https:\/\/\S+$/.test(u)?"The link must start with https:// (no spaces).":!okUrl(u)?"This link is on the same address as Encounter. A game on the same GitHub username counts as the same address. Host it on Netlify, Cloudflare Pages or another GitHub account.":"";
 const coverMsg=u=>u&&!/^https:\/\/\S+$/.test(u)?"The cover link must start with https://":"";
 const clearLinkErr=()=>{$("clinkerr").textContent="";$("ccovererr").textContent=""};
 $("clink").onblur=()=>{const u=$("clink").value.trim();$("clinkerr").textContent=u?linkMsg(u):""};
@@ -525,8 +525,8 @@ $("ccover").oninput=()=>{if($("ccovererr").textContent)$("ccovererr").textConten
 function crCheck(){
   const v=crVals(),c=CR(),le=linkMsg(v.url),ce=coverMsg(v.cover);
   $("clinkerr").textContent=le;$("ccovererr").textContent=ce;
-  if(le){$("clink").focus();return "Fix the game link first: it must start with https://"}
-  if(ce){$("ccover").focus();return "Fix the cover link: it must start with https://"}
+  if(le){$("clink").focus();return "Fix the game link above first."}
+  if(ce){$("ccover").focus();return "Fix the cover link above first."}
   if(!v.name||!v.tagline||!v.genre||!v.by)return "Fill in the game name, description, genre and your name.";
   if(!/^\S+@\S+\.\S+$/.test(v.email))return "Enter a valid contact email.";
   if(!$("ck1").checked||!$("ck2").checked||!$("ck3").checked)return "Please tick all three boxes.";
