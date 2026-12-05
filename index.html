@@ -161,8 +161,8 @@ html.lite #bscene{animation:none}
 <label>Genre<input type="text" id="cgenre" maxlength="24" placeholder="Racing, Puzzle, Shooter"></label>
 <label>Your name or studio<input type="text" id="cby" maxlength="30"></label>
 <label>Contact email (kept private)<input type="email" id="cmail"></label>
-<label>Link to play your game (https)<input type="text" id="clink"></label>
-<label>Cover image link (optional, https)<input type="text" id="ccover"></label>
+<label>Link to play your game (https)<input type="text" id="clink" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://"><span class="msg" id="clinkerr" role="alert"></span></label>
+<label>Cover image link (optional, https)<input type="text" id="ccover" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://"><span class="msg" id="ccovererr" role="alert"></span></label>
 <label class="ck"><input type="checkbox" id="ck1"> I made this game and own everything in it</label>
 <label class="ck"><input type="checkbox" id="ck2"> It is my original idea, not a copy of another game’s code, art or ideas</label>
 <label class="ck"><input type="checkbox" id="ck3"> I accept the rules in the Developer Guide</label>
@@ -513,14 +513,22 @@ async function loadCommunity(){
   buildItems();if($("store").classList.contains("on"))renderStore();
 }
 async function sendForm(url,data){const fd=new FormData();for(const k in data)fd.append(k,data[k]);await fetch(url,{method:"POST",mode:"no-cors",body:fd})}
-function openCreate(){$("crmsg").textContent="";$("create").classList.add("on");$("crguide").focus()}
+function openCreate(){$("crmsg").textContent="";clearLinkErr();$("create").classList.add("on");$("crguide").focus()}
 const crVals=()=>{const v=id=>$(id).value.trim();return{name:v("cgame"),tagline:v("cdesc"),genre:v("cgenre"),by:v("cby"),email:v("cmail"),url:v("clink"),cover:v("ccover")}};
+const linkMsg=u=>!u?"Enter the link to your game. It must start with https://":!/^https:\/\/\S+$/.test(u)?"The link must start with https:// (no spaces).":!okUrl(u)?"The game link must be on its own address, not the same one as Encounter.":"";
+const coverMsg=u=>u&&!/^https:\/\/\S+$/.test(u)?"The cover link must start with https://":"";
+const clearLinkErr=()=>{$("clinkerr").textContent="";$("ccovererr").textContent=""};
+$("clink").onblur=()=>{const u=$("clink").value.trim();$("clinkerr").textContent=u?linkMsg(u):""};
+$("clink").oninput=()=>{if($("clinkerr").textContent)$("clinkerr").textContent=linkMsg($("clink").value.trim())};
+$("ccover").onblur=()=>{$("ccovererr").textContent=coverMsg($("ccover").value.trim())};
+$("ccover").oninput=()=>{if($("ccovererr").textContent)$("ccovererr").textContent=coverMsg($("ccover").value.trim())};
 function crCheck(){
-  const v=crVals(),c=CR();
+  const v=crVals(),c=CR(),le=linkMsg(v.url),ce=coverMsg(v.cover);
+  $("clinkerr").textContent=le;$("ccovererr").textContent=ce;
+  if(le){$("clink").focus();return "Fix the game link first: it must start with https://"}
+  if(ce){$("ccover").focus();return "Fix the cover link: it must start with https://"}
   if(!v.name||!v.tagline||!v.genre||!v.by)return "Fill in the game name, description, genre and your name.";
   if(!/^\S+@\S+\.\S+$/.test(v.email))return "Enter a valid contact email.";
-  if(!/^https:\/\/\S+$/.test(v.url)||!okUrl(v.url))return "The game link must start with https:// and be on its own address.";
-  if(v.cover&&!/^https:\/\/\S+$/.test(v.cover))return "The cover link must start with https://";
   if(!$("ck1").checked||!$("ck2").checked||!$("ck3").checked)return "Please tick all three boxes.";
   if(!c.formUrl||!c.fields||!c.fields.name||!c.fields.url)return "Publishing opens soon.";
   return "";
@@ -531,10 +539,10 @@ $("crsend").onclick=async()=>{
   for(const k of["name","tagline","genre","by","url","cover","email"])if(f[k])d[f[k]]=v[k];
   try{await sendForm(c.formUrl,d)}catch{return $("crmsg").textContent="Could not publish. Check your connection and try again."}
   const g=toGame(v);if(g){mine=[g,...mine.filter(x=>x.id!==g.id)].slice(0,20);SV("communityMine",mine);mergeCommunity(LS("community",[]))}
-  ok();["cgame","cdesc","cgenre","cby","cmail","clink","ccover"].forEach(id=>$(id).value="");["ck1","ck2","ck3"].forEach(id=>$(id).checked=false);
+  ok();["cgame","cdesc","cgenre","cby","cmail","clink","ccover"].forEach(id=>$(id).value="");["ck1","ck2","ck3"].forEach(id=>$(id).checked=false);clearLinkErr();
   $("crmsg").textContent="Published! It is in Store, Community games, for you now and for everyone within a few minutes.";buildItems();
 };
-$("crtest").onclick=()=>{const l=$("clink").value.trim();if(!okUrl(l))return $("crmsg").textContent="Enter a valid https link on its own address first.";previewGame(l)};
+$("crtest").onclick=()=>{const l=$("clink").value.trim(),m=linkMsg(l);$("clinkerr").textContent=m;if(m){$("clink").focus();return $("crmsg").textContent=m}$("crmsg").textContent="";previewGame(l)};
 function previewGame(url){
   const fr=$("frame");playing=null;home.back=true;closeOv();
   fr.setAttribute("sandbox","allow-scripts allow-same-origin allow-pointer-lock allow-forms");fr.setAttribute("referrerpolicy","no-referrer");
