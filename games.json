@@ -1,6 +1,6 @@
 {
   "name": "Encounter",
-  "build": 20,
+  "build": 21,
   "games": [
     {
       "id": "drift-king",
@@ -25,7 +25,12 @@
       "price": 0
     }
   ],
-  "firebase": null,
+  "firebase": {
+    "apiKey": "",
+    "authDomain": "",
+    "projectId": "",
+    "appId": ""
+  },
   "payments": "disabled",
   "currency": "₹",
   "creator": {

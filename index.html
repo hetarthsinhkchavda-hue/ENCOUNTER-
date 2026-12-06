@@ -273,8 +273,9 @@ function select(i,quiet){
 }
 function act(){ok();items[sel]&&(items[sel].settings?openSettings():items[sel].store?openStore():items[sel].create?openCreate():launch())}
 async function src(u){if(!window.EMBED||!EMBED.files[u])return u;const b=atob(EMBED.files[u]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return URL.createObjectURL(new Blob([a],{type:"text/html"}))}
-async function launch(){
-  const g=items[sel];if(playing)return;
+async function launch(){try{await launch2()}catch(e){playing=null;toast("Could not start the game: "+((e&&e.message)||e))}}
+async function launch2(){
+  const g=items[sel];if(!g)return;if(playing&&$("player").classList.contains("on"))return;playing=null;
   if(g.type==="link"){
     if(!g.launchUrl)return toast(g.name+" has no launch link in games.json.");
     linkG=g;linkT=Date.now();
@@ -291,6 +292,9 @@ async function launch(){
   }
   if(g.community&&!LS("warned",false)){openWarn();return}
   if(!g.url)return toast(g.name+" has no file linked in games.json.");
+  if(!g.external&&!window.EMBED&&/^https?:$/.test(location.protocol)){
+    try{const r=await fetch(g.url,{method:"HEAD",cache:"no-store"});if(!r.ok)return toast("Can’t find "+g.url+" (error "+r.status+"). Upload that file next to index.html on GitHub.")}catch{}
+  }
   playing=g;started=Date.now();
   let u=g.url;const fr=$("frame");
   if(g.external){
@@ -301,10 +305,12 @@ async function launch(){
     }catch{playing=null;return toast("This game has a bad link.")}
     fr.setAttribute("sandbox","allow-scripts allow-same-origin allow-pointer-lock allow-forms");fr.setAttribute("referrerpolicy","no-referrer");
   }else{fr.removeAttribute("sandbox");fr.removeAttribute("referrerpolicy")}
+  launch.ok=false;clearTimeout(launch.w);fr.onload=()=>{launch.ok=true;clearTimeout(launch.w)};
   fr.src=await src(u);$("player").classList.add("on");$("frame").focus();
+  launch.w=setTimeout(()=>{if($("player").classList.contains("on")&&!launch.ok)toast("Still loading... If nothing appears, tap Back to home and try again.")},10000);
 }
 function home(){
-  if(!$("player").classList.contains("on"))return;
+  if(!$("player").classList.contains("on")){if(!linkG)playing=null;return}
   $("player").classList.remove("on");$("frame").src="about:blank";
   if(home.back){home.back=false;setTimeout(openCreate,50)}
   if(playing){const t=LS("time",{});t[playing.id]=(t[playing.id]||0)+(Date.now()-started)/1000;SV("time",t);const pid=playing.id;playing=null;buildItems();select(Math.max(0,items.findIndex(x=>x.id===pid)),true)}
@@ -355,9 +361,8 @@ async function refreshOwned(){
 async function authInit(){
   if(live()){
     try{
-      for(const f of["app","auth","firestore",...(M.payments==="razorpay"?["functions"]:[])])await loadJs("https://www.gstatic.com/firebasejs/10.12.2/firebase-"+f+"-compat.js");
-      if(!firebase.apps.length)firebase.initializeApp(M.firebase);
-      fb=firebase;
+      await ensureFb();
+      for(const f of["auth",...(M.payments==="razorpay"?["functions"]:[])])await loadJs("https://www.gstatic.com/firebasejs/10.12.2/firebase-"+f+"-compat.js");
       fb.auth().onAuthStateChanged(async u=>{user=u?{uid:u.uid,email:u.email,name:u.displayName||"",verified:u.emailVerified}:null;await refreshOwned();paint()});
     }catch{toast("Accounts need an internet connection.")}
   }else{user=LS("demoUser",null);await refreshOwned();paint()}
@@ -501,14 +506,31 @@ function parseCsv(t){
   row.push(f);if(row.some(x=>x.trim()))rows.push(row);return rows;
 }
 function mergeCommunity(list){const seen=new Set(),out=[];for(const g of[...mine,...list]){if(!g||seen.has(g.id))continue;seen.add(g.id);out.push(g);if(out.length>=300)break}community=out}
-async function loadCommunity(){
-  const c=CR();
+let fbp=null;
+function ensureFb(){
+  if(fb)return Promise.resolve(fb);
+  if(!live())return Promise.reject(new Error("off"));
+  return fbp||(fbp=(async()=>{for(const f of["app","firestore"])await loadJs("https://www.gstatic.com/firebasejs/10.12.2/firebase-"+f+"-compat.js");if(!firebase.apps.length)firebase.initializeApp(M.firebase);fb=firebase;return fb})().catch(e=>{fbp=null;throw e}));
+}
+async function fbPublish(v){
+  const g=toGame(v);if(!g)throw new Error("bad");
+  const f=await ensureFb(),db=f.firestore(),ts=f.firestore.FieldValue.serverTimestamp(),ref=db.collection("community").doc(),b=db.batch();
+  b.set(ref,{name:g.name,tagline:g.tagline,genre:g.genre,by:g.by,url:g.url,cover:g.cover,created:ts});
+  b.set(db.collection("communityPrivate").doc(ref.id),{email:cut(v.email,120),url:g.url,created:ts});
+  await b.commit();
+}
+async function loadCommunity(force){
+  const c=CR();let list=null;
+  if(live()&&!force&&Date.now()-(loadCommunity.t||0)<120000){mergeCommunity(LS("community",[]));buildItems();return}
   try{
-    if(c.listUrl){
+    if(live()){
+      const f=await ensureFb(),snap=await f.firestore().collection("community").orderBy("created","desc").limit(60).get();loadCommunity.t=Date.now();
+      list=snap.docs.map(d=>toGame(d.data())).filter(Boolean);
+    }else if(c.listUrl){
       const r=await fetch(c.listUrl,{cache:"no-store"});if(!r.ok)throw 0;
-      const list=parseCsv(await r.text()).filter(x=>!(String(x[0]).trim().toLowerCase()==="name"&&!/^https?:/i.test(String(x[4]||"").trim()))).map(x=>toGame({name:x[0],tagline:x[1],genre:x[2],by:x[3],url:x[4],cover:x[5]})).filter(Boolean);
-      SV("community",list);mergeCommunity(list);
-    }else mergeCommunity(LS("community",[]));
+      list=parseCsv(await r.text()).filter(x=>!(String(x[0]).trim().toLowerCase()==="name"&&!/^https?:/i.test(String(x[4]||"").trim()))).map(x=>toGame({name:x[0],tagline:x[1],genre:x[2],by:x[3],url:x[4],cover:x[5]})).filter(Boolean);
+    }
+    if(list){SV("community",list);mergeCommunity(list)}else mergeCommunity(LS("community",[]));
   }catch{mergeCommunity(LS("community",[]))}
   buildItems();if($("store").classList.contains("on"))renderStore();
 }
@@ -530,17 +552,17 @@ function crCheck(){
   if(!v.name||!v.tagline||!v.genre||!v.by)return "Fill in the game name, description, genre and your name.";
   if(!/^\S+@\S+\.\S+$/.test(v.email))return "Enter a valid contact email.";
   if(!$("ck1").checked||!$("ck2").checked||!$("ck3").checked)return "Please tick all three boxes.";
-  if(!c.formUrl||!c.fields||!c.fields.name||!c.fields.url)return "Publishing opens soon.";
+  if(!live()&&(!c.formUrl||!c.fields||!c.fields.name||!c.fields.url))return "Publishing opens soon.";
   return "";
 }
 $("crsend").onclick=async()=>{
   const e=crCheck();$("crmsg").textContent=e;if(e)return;
   const v=crVals(),c=CR(),f=c.fields,d={};
   for(const k of["name","tagline","genre","by","url","cover","email"])if(f[k])d[f[k]]=v[k];
-  try{await sendForm(c.formUrl,d)}catch{return $("crmsg").textContent="Could not publish. Check your connection and try again."}
+  try{if(live())await fbPublish(v);else await sendForm(c.formUrl,d)}catch{return $("crmsg").textContent="Could not publish. Check your connection and try again."}
   const g=toGame(v);if(g){mine=[g,...mine.filter(x=>x.id!==g.id)].slice(0,20);SV("communityMine",mine);mergeCommunity(LS("community",[]))}
   ok();["cgame","cdesc","cgenre","cby","cmail","clink","ccover"].forEach(id=>$(id).value="");["ck1","ck2","ck3"].forEach(id=>$(id).checked=false);clearLinkErr();
-  $("crmsg").textContent="Published! It is in Store, Community games, for you now and for everyone within a few minutes.";buildItems();
+  $("crmsg").textContent="Published! It is in Store, Community games, for you now and for everyone within a few minutes.";buildItems();setTimeout(()=>loadCommunity(true),800);
 };
 $("crtest").onclick=()=>{const l=$("clink").value.trim(),m=linkMsg(l);$("clinkerr").textContent=m;if(m){$("clink").focus();return $("crmsg").textContent=m}$("crmsg").textContent="";previewGame(l)};
 function previewGame(url){
@@ -558,6 +580,10 @@ $("rsend").onclick=async()=>{
   const v=id=>$(id).value.trim(),r=RP(),f=r.fields||{},link=v("rlink"),mail=v("rmail"),problem=$("rtype").value+(v("rtext")?": "+v("rtext"):""),m=$("rmsg");
   if(!link)return m.textContent="Add the game link or name.";
   if(!/^\S+@\S+\.\S+$/.test(mail))return m.textContent="Enter your email so we can follow up.";
+  if(live()){
+    try{const f2=await ensureFb();await f2.firestore().collection("reports").add({link:cut(link,300),problem:cut(problem,400),email:cut(mail,120),created:f2.firestore.FieldValue.serverTimestamp()})}catch{return m.textContent="Could not send. Check your connection and try again."}
+    ok();m.textContent="Thank you. Your report was sent.";$("rtext").value="";return;
+  }
   if(r.formUrl&&f.link&&f.problem){
     const d={};d[f.link]=link;d[f.problem]=problem;if(f.email)d[f.email]=mail;
     try{await sendForm(r.formUrl,d)}catch{return m.textContent="Could not send. Check your connection and try again."}
