@@ -26,10 +26,10 @@
     }
   ],
   "firebase": {
-    "apiKey": "",
-    "authDomain": "",
-    "projectId": "",
-    "appId": ""
+    "apiKey": "AIzaSyB06j3HBwZ1dqTyGavne6cXXEa6Vtlajzw",
+    "authDomain": "encounter-c200e.firebaseapp.com",
+    "projectId": "encounter-c200e",
+    "appId": "1:330710546600:web:70f6793217fa72c41baa9d"
   },
   "payments": "disabled",
   "currency": "₹",
