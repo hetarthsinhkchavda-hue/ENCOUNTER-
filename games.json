@@ -1,6 +1,6 @@
 {
   "name": "Encounter",
-  "build": 22,
+  "build": 23,
   "games": [
     {
       "id": "drift-king",
@@ -29,7 +29,10 @@
     "apiKey": "AIzaSyB06j3HBwZ1dqTyGavne6cXXEa6Vtlajzw",
     "authDomain": "encounter-c200e.firebaseapp.com",
     "projectId": "encounter-c200e",
-    "appId": "1:330710546600:web:70f6793217fa72c41baa9d"
+    "storageBucket": "encounter-c200e.firebasestorage.app",
+    "messagingSenderId": "330710546600",
+    "appId": "1:330710546600:web:70f6793217fa72c41baa9d",
+    "measurementId": "G-RL404BN7HF"
   },
   "payments": "disabled",
   "currency": "₹",
@@ -81,5 +84,6 @@
       "problem": "",
       "email": ""
     }
-  }
+  },
+  "analytics": true
 }

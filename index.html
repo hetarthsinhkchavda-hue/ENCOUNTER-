@@ -144,7 +144,7 @@ html.lite #bscene{animation:none}
   <div class="row"><button class="btn alt" id="lite">Performance mode: Off</button><button class="btn alt" id="fs">Fullscreen</button></div>
   <div class="row"><button class="btn alt" id="padbtn">Controller</button><button class="btn alt" id="perfbtn">Performance test</button></div>
   <div class="chip" id="perfout" hidden></div>
-  <div class="row"><button class="btn alt" id="reportbtn">Report a game</button><button class="btn alt" id="contactbtn">Contact us</button></div>
+  <div class="row"><button class="btn alt" id="reportbtn">Report a game</button><button class="btn alt" id="contactbtn">Contact us</button><button class="btn alt" id="anbtn" hidden>Usage counts: Off</button></div>
   <div class="row"><button class="btn" id="upd">Check for updates</button><button class="btn alt" id="snd">Sound: On</button><button class="btn alt" id="close">Close</button></div>
 </div></div>
 <div class="ov" id="store"><div class="sheet wide" role="dialog" aria-label="Store"><h2>Store</h2><input type="search" id="ssearch" placeholder="Search games" aria-label="Search games"><div id="slist"></div><div class="row"><button class="btn alt" id="sclose">Close</button></div></div></div>
@@ -181,6 +181,9 @@ html.lite #bscene{animation:none}
 <label>Your email<input type="email" id="rmail"></label>
 <div class="msg" id="rmsg" role="alert"></div>
 <div class="row"><button class="btn" id="rsend">Send report</button><button class="btn alt" id="rclose">Close</button></div></div></div>
+<div class="ov" id="priv"><div class="sheet" role="dialog" aria-label="Usage counts"><h2>Anonymous usage counts</h2>
+<p class="mut">Encounter counts how many people open the app and start each game. It uses no name or email. This helps us improve Encounter. You can change this at any time in Settings.</p>
+<div class="row"><button class="btn" id="pyes">OK</button><button class="btn alt" id="pno">No thanks</button></div></div></div>
 <div class="ov" id="warn"><div class="sheet" role="dialog" aria-label="Community game"><h2>Community game</h2>
 <p class="mut">This game was made by someone else and is not checked by Encounter. It runs in a protected box. Never type passwords or personal details inside a game. You can report a problem at any time.</p>
 <div class="row"><button class="btn" id="wplay">Play anyway</button><button class="btn alt" id="wcancel">Cancel</button></div></div></div>
@@ -224,6 +227,9 @@ async function loadManifest(manual){
   $("acctbtn").hidden=!acctOn();$("sacct").hidden=!acctOn();
   if(acctOn()&&!authInit.d){authInit.d=1;authInit()}
   loadCommunity();
+  $("anbtn").hidden=!(live()&&M.analytics!==false);anaBtn();
+  if(anaWanted())initAnalytics();
+  if(live()&&M.analytics!==false&&LS("analytics",null)===null&&!loadManifest.asked){loadManifest.asked=1;setTimeout(()=>{if(!ovOpen()&&!$("player").classList.contains("on")){$("priv").classList.add("on");$("pyes").focus()}},2600)}
   const prev=LS("build",null);
   if(online&&prev!==null&&prev!==M.build)toast("Updated to build "+M.build);
   else if(manual)toast(online?"Already up to date (build "+M.build+")":"No connection. Using saved games.");
@@ -277,6 +283,7 @@ async function src(u){if(!window.EMBED||!EMBED.files[u])return u;const b=atob(EM
 async function launch(){try{await launch2()}catch(e){playing=null;toast("Could not start the game: "+((e&&e.message)||e))}}
 async function launch2(){
   const g=items[sel];if(!g)return;if(playing&&$("player").classList.contains("on"))return;playing=null;
+  if(isHidden(g)){toast("This game is not available right now.");return}
   if(g.type==="link"){
     if(!g.launchUrl)return toast(g.name+" has no launch link in games.json.");
     linkG=g;linkT=Date.now();
@@ -299,7 +306,7 @@ async function launch2(){
     clearTimeout(tm);
   }
   $("openext").hidden=true;
-  playing=g;started=Date.now();
+  playing=g;started=Date.now();track("game_start",{game_id:g.id,community:!!g.community});
   let u=g.url;const fr=$("frame");
   if(g.external){
     try{
@@ -326,7 +333,7 @@ function home(){
   if(home.back){home.back=false;setTimeout(openCreate,50)}
   if(playing){const t=LS("time",{});t[playing.id]=(t[playing.id]||0)+(Date.now()-started)/1000;SV("time",t);const pid=playing.id;playing=null;buildItems();select(Math.max(0,items.findIndex(x=>x.id===pid)),true)}
 }
-function openSettings(){sndLabel();liteLabel();$("bright").value=LS("bright",100);$("settings").classList.add("on");$("bright").focus()}
+function openSettings(){sndLabel();liteLabel();anaBtn();$("bright").value=LS("bright",100);$("settings").classList.add("on");$("bright").focus()}
 function closeSettings(){back();$("settings").classList.remove("on");rail.children[sel]&&rail.children[sel].focus()}
 function dim(){const b=LS("bright",100);$("dim").style.opacity=(100-b)/100*.75}
 $("bright").oninput=e=>{SV("bright",+e.target.value);dim()};
@@ -346,7 +353,7 @@ const ovOpen=()=>document.querySelector(".ov.on");
 function closeOv(){const o=ovOpen();if(!o)return;if(o.id==="settings")return closeSettings();back();o.classList.remove("on");rail.children[sel]&&rail.children[sel].focus()}
 const loadJs=u=>new Promise((r,j)=>{const e=document.createElement("script");e.src=u;e.onload=r;e.onerror=j;document.head.appendChild(e)});
 const nice=x=>({"auth/email-already-in-use":"That email already has an account. Try Log in.","auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"Wrong email or password.","auth/weak-password":"Password needs at least 6 characters.","auth/network-request-failed":"No connection. Try again.","auth/too-many-requests":"Too many tries. Wait a bit and try again.","auth/invalid-email":"That email does not look right."}[x&&x.code]||"Something went wrong. Try again.");
-function buildItems(){items=[...byPlays([...M.games,...community].filter(g=>inLib(g)&&!paid(g))),{store:true,name:"Store",tagline:"Browse, search and add games to your library."},{create:true,name:"Create",tagline:"Publish your own game on Encounter."},{settings:true,name:"Settings",tagline:"Brightness, sound, controller and updates."}];render()}
+function buildItems(){items=[...byPlays([...M.games,...community].filter(g=>inLib(g)&&!paid(g)&&!isHidden(g))),{store:true,name:"Store",tagline:"Browse, search and add games to your library."},{create:true,name:"Create",tagline:"Publish your own game on Encounter."},{settings:true,name:"Settings",tagline:"Brightness, sound, controller and updates."}];render()}
 function paint(){const l=user?(user.name||user.email.split("@")[0]):"Sign in";$("acctbtn").textContent=l;$("sacct").textContent=user?"Account: "+l:"Sign in / Create account"}
 function doSync(){
   if(!(live()&&fb&&user))return Promise.resolve();
@@ -430,7 +437,7 @@ function renderStore(focusId){
     if(g.community){const r=document.createElement("button");r.className="btn alt";r.textContent="Report";r.onclick=()=>{closeOv();openReport(g.url+" ("+g.name+")")};w.appendChild(r)}
     c.appendChild(w);L.appendChild(c);
   };
-  const a=byPlays(M.games).filter(match),b2=byPlays(community).filter(match);
+  const a=byPlays(M.games).filter(g=>match(g)&&!isHidden(g)),b2=byPlays(community).filter(g=>match(g)&&!isHidden(g));
   a.forEach(card);
   if(b2.length){const h=document.createElement("div");h.className="sh";h.innerHTML="<b>Community games</b><small>Made by other people and not checked by Encounter. They run in a protected box. Report anything wrong.</small>";L.appendChild(h);b2.forEach(card)}
   if(!a.length&&!b2.length){const m=document.createElement("div");m.className="sc soon";m.innerHTML="<div><b>No games found</b><small>Try another word.</small></div>";L.appendChild(m)}
@@ -502,7 +509,8 @@ const RP=()=>Object.assign({formUrl:"",fields:{}},M.report||{});
 const cut=(x,n)=>String(x==null?"":x).trim().slice(0,n);
 const hash=x=>{let h=5381;for(let i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return h.toString(36)};
 const okUrl=u=>{try{const o=new URL(u);return o.origin!==location.origin&&(o.protocol==="https:"||(location.hostname==="localhost"&&o.hostname==="localhost"))}catch{return false}};
-let community=[],mine=LS("communityMine",[]);
+let community=[],mine=LS("communityMine",[]),hiddenIds=LS("hiddenIds",[]);
+const isHidden=g=>hiddenIds.includes(g.id);
 function toGame(r){
   const url=cut(r.url,500);if(!okUrl(url)||!cut(r.name,40))return null;
   const cv=cut(r.cover,500);
@@ -537,7 +545,8 @@ async function loadCommunity(force){
   try{
     if(live()){
       const f=await ensureFb(),snap=await f.firestore().collection("community").orderBy("created","desc").limit(60).get();loadCommunity.t=Date.now();
-      list=snap.docs.map(d=>toGame(d.data())).filter(Boolean);
+      list=snap.docs.map(d=>d.data()).filter(d=>d.hidden!==true).map(d=>toGame(d)).filter(Boolean);
+      try{const cs=await f.firestore().collection("config").doc("app").get();if(cs.exists){const h=cs.data().hidden;hiddenIds=Array.isArray(h)?h.filter(x=>typeof x==="string").slice(0,100):[]}else hiddenIds=[];SV("hiddenIds",hiddenIds)}catch{}
     }else if(c.listUrl){
       const r=await fetch(c.listUrl,{cache:"no-store"});if(!r.ok)throw 0;
       list=parseCsv(await r.text()).filter(x=>!(String(x[0]).trim().toLowerCase()==="name"&&!/^https?:/i.test(String(x[4]||"").trim()))).map(x=>toGame({name:x[0],tagline:x[1],genre:x[2],by:x[3],url:x[4],cover:x[5]})).filter(Boolean);
@@ -610,6 +619,18 @@ $("contactbtn").onclick=()=>{if(!M.contactEmail)return toast("Contact email comi
 function openWarn(){$("warn").classList.add("on");$("wplay").focus()}
 $("wplay").onclick=()=>{SV("warned",true);closeOv();launch()};
 $("wcancel").onclick=closeOv;
+const anaWanted=()=>live()&&M.analytics!==false&&LS("analytics",null)==="yes";
+const anaBtn=()=>{$("anbtn").textContent="Usage counts: "+(LS("analytics",null)==="yes"?"On":"Off")};
+let anaP=null;
+function initAnalytics(){
+  if(!anaWanted())return Promise.resolve(null);
+  return anaP||(anaP=(async()=>{const f=await ensureFb();await loadJs("https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js");return f.analytics()})().catch(()=>{anaP=null;return null}));
+}
+function track(name,params){if(!anaWanted())return;initAnalytics().then(a=>a&&a.logEvent(name,params)).catch(()=>{})}
+function setAna(v){SV("analytics",v);anaBtn();if(v==="yes")initAnalytics()}
+$("pyes").onclick=()=>{setAna("yes");closeOv()};
+$("pno").onclick=()=>{setAna("no");closeOv()};
+$("anbtn").onclick=()=>{setAna(LS("analytics",null)==="yes"?"no":"yes");ok()};
 mergeCommunity(LS("community",[]));
 
 /* ===== Controller test screen and performance test ===== */
