@@ -127,6 +127,13 @@ html.lite #bscene{animation:none}
 .sinit{display:grid;place-items:center;aspect-ratio:1;border-radius:8px;background:linear-gradient(145deg,var(--c),#07182f);font:700 22px 'Chakra Petch',sans-serif;color:#fff}
 .play.alt{background:#000a;color:var(--text)}
 #openext{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:10px;z-index:2;background:#000a;color:var(--text);border:1px solid #fff4;border-radius:999px;padding:6px 14px;font:600 13px 'Chakra Petch',sans-serif;cursor:pointer}
+.hubgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hubbtn{display:grid;gap:6px;justify-items:start;align-content:center;min-height:clamp(110px,calc(var(--vh,1vh)*28),300px);padding:18px 20px;border-radius:18px;border:1px solid #8fb4dc44;background:linear-gradient(145deg,#173a68,#0e2a4e);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.hubbtn .hi{font-size:clamp(26px,calc(var(--vh,1vh)*8),64px);line-height:1}
+.hubbtn b{font:italic 700 clamp(18px,calc(var(--vh,1vh)*5),40px) 'Chakra Petch',sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.hubbtn small{color:var(--mute);font-size:13px}
+.hubbtn:focus-visible{outline:3px solid var(--mint);outline-offset:3px;box-shadow:0 0 22px var(--amber)}
+@media (max-width:520px){.hubgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -181,6 +188,23 @@ html.lite #bscene{animation:none}
 <label>Your email<input type="email" id="rmail"></label>
 <div class="msg" id="rmsg" role="alert"></div>
 <div class="row"><button class="btn" id="rsend">Send report</button><button class="btn alt" id="rclose">Close</button></div></div></div>
+<div class="ov" id="hub"><div class="sheet wide" role="dialog" aria-label="Create"><h2>Create</h2>
+<div class="hubgrid"><button class="hubbtn" id="hubmine"><span class="hi">🎮</span><b>Your games</b><small>Edit, see how many played, delete</small></button>
+<button class="hubbtn" id="hubbuild"><span class="hi">🛠</span><b>Build games</b><small>Publish a new game</small></button></div>
+<div class="row"><button class="btn alt" id="hubclose">Close</button></div></div></div>
+<div class="ov" id="mine"><div class="sheet wide" role="dialog" aria-label="Your games"><h2>Your games</h2><div id="mlist"></div>
+<div class="row"><button class="btn" id="mbuild">Build a new game</button><button class="btn alt" id="mclose">Back</button></div></div></div>
+<div class="ov" id="edit"><div class="sheet wide" role="dialog" aria-label="Edit game"><h2>Edit game</h2>
+<label>Game name<input type="text" id="ename" maxlength="40"></label>
+<label>One-line description<input type="text" id="etag" maxlength="90"></label>
+<label>Genre<input type="text" id="egenre" maxlength="24"></label>
+<label>Your name or studio<input type="text" id="eby" maxlength="30"></label>
+<label>Contact email (kept private)<input type="email" id="eemail"></label>
+<label>Link to play your game (https)<input type="text" id="elink"></label>
+<label>Cover image link (optional, https)<input type="text" id="ecover"></label>
+<p class="mut">Your play counts stay with the game even if you change the link.</p>
+<div class="msg" id="emsg" role="alert"></div>
+<div class="row"><button class="btn" id="esave">Save changes</button><button class="btn alt" id="ecancel">Cancel</button></div></div></div>
 <div class="ov" id="priv"><div class="sheet" role="dialog" aria-label="Usage counts"><h2>Anonymous usage counts</h2>
 <p class="mut">Encounter counts how many people open the app and start each game. It uses no name or email. This helps us improve Encounter. You can change this at any time in Settings.</p>
 <div class="row"><button class="btn" id="pyes">OK</button><button class="btn alt" id="pno">No thanks</button></div></div></div>
@@ -278,7 +302,7 @@ function select(i,quiet){
   $("go").onclick=act;
   if(g.community){const meta=$("info").querySelector(".meta"),cm=document.createElement("span");cm.className="chip";cm.textContent="Community";meta.appendChild(cm);const rb=document.createElement("button");rb.className="play alt";rb.id="rep";rb.textContent="Report";rb.onclick=()=>openReport(g.url+" ("+g.name+")");meta.appendChild(rb)}
 }
-function act(){ok();items[sel]&&(items[sel].settings?openSettings():items[sel].store?openStore():items[sel].create?openCreate():launch())}
+function act(){ok();items[sel]&&(items[sel].settings?openSettings():items[sel].store?openStore():items[sel].create?openHub():launch())}
 async function src(u){if(!window.EMBED||!EMBED.files[u])return u;const b=atob(EMBED.files[u]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return URL.createObjectURL(new Blob([a],{type:"text/html"}))}
 async function launch(){try{await launch2()}catch(e){playing=null;toast("Could not start the game: "+((e&&e.message)||e))}}
 async function launch2(){
@@ -306,7 +330,7 @@ async function launch2(){
     clearTimeout(tm);
   }
   $("openext").hidden=true;
-  playing=g;started=Date.now();track("game_start",{game_id:g.id,community:!!g.community});
+  playing=g;started=Date.now();track("game_start",{game_id:g.id,community:!!g.community});countStart(g);
   let u=g.url;const fr=$("frame");
   if(g.external){
     try{
@@ -353,7 +377,7 @@ const ovOpen=()=>document.querySelector(".ov.on");
 function closeOv(){const o=ovOpen();if(!o)return;if(o.id==="settings")return closeSettings();back();o.classList.remove("on");rail.children[sel]&&rail.children[sel].focus()}
 const loadJs=u=>new Promise((r,j)=>{const e=document.createElement("script");e.src=u;e.onload=r;e.onerror=j;document.head.appendChild(e)});
 const nice=x=>({"auth/email-already-in-use":"That email already has an account. Try Log in.","auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"Wrong email or password.","auth/weak-password":"Password needs at least 6 characters.","auth/network-request-failed":"No connection. Try again.","auth/too-many-requests":"Too many tries. Wait a bit and try again.","auth/invalid-email":"That email does not look right."}[x&&x.code]||"Something went wrong. Try again.");
-function buildItems(){items=[...byPlays([...M.games,...community].filter(g=>inLib(g)&&!paid(g)&&!isHidden(g))),{store:true,name:"Store",tagline:"Browse, search and add games to your library."},{create:true,name:"Create",tagline:"Publish your own game on Encounter."},{settings:true,name:"Settings",tagline:"Brightness, sound, controller and updates."}];render()}
+function buildItems(){items=[...byPlays([...M.games,...community].filter(g=>inLib(g)&&!paid(g)&&!isHidden(g))),{store:true,name:"Store",tagline:"Browse, search and add games to your library."},{create:true,name:"Create",tagline:"Build games, or manage the ones you made."},{settings:true,name:"Settings",tagline:"Brightness, sound, controller and updates."}];render()}
 function paint(){const l=user?(user.name||user.email.split("@")[0]):"Sign in";$("acctbtn").textContent=l;$("sacct").textContent=user?"Account: "+l:"Sign in / Create account"}
 function doSync(){
   if(!(live()&&fb&&user))return Promise.resolve();
@@ -382,7 +406,7 @@ async function authInit(){
     try{
       await ensureFb();
       for(const f of["auth",...(M.payments==="razorpay"?["functions"]:[])])await loadJs("https://www.gstatic.com/firebasejs/10.12.2/firebase-"+f+"-compat.js");
-      fb.auth().onAuthStateChanged(async u=>{user=u?{uid:u.uid,email:u.email,name:u.displayName||"",verified:u.emailVerified}:null;await refreshOwned();paint()});
+      fb.auth().onAuthStateChanged(async u=>{user=u&&!u.isAnonymous?{uid:u.uid,email:u.email,name:u.displayName||"",verified:u.emailVerified}:null;await refreshOwned();paint()});
     }catch{toast("Accounts need an internet connection.")}
   }else{user=LS("demoUser",null);await refreshOwned();paint()}
 }
@@ -513,8 +537,8 @@ let community=[],mine=LS("communityMine",[]),hiddenIds=LS("hiddenIds",[]);
 const isHidden=g=>hiddenIds.includes(g.id);
 function toGame(r){
   const url=cut(r.url,500);if(!okUrl(url)||!cut(r.name,40))return null;
-  const cv=cut(r.cover,500);
-  return{id:"c-"+hash(url),name:cut(r.name,40),tagline:cut(r.tagline,90),genre:cut(r.genre,24)||"Game",players:"Community game",by:cut(r.by,30),url,cover:/^https:\/\//i.test(cv)?cv:"",external:true,community:true,glow:["#5fd6f5","#7c9cff","#9b8cff","#4ee0b5","#ffb35f","#ff7aa8"][parseInt(hash(url),36)%6]};
+  const cv=cut(r.cover,500),gid=/^c-[a-z0-9]{1,12}$/.test(r.gid||"")?r.gid:"c-"+hash(url);
+  return{id:gid,docId:r._id||"",owner:cut(r.owner,60),hidden:r.hidden===true,name:cut(r.name,40),tagline:cut(r.tagline,90),genre:cut(r.genre,24)||"Game",players:"Community game",by:cut(r.by,30),url,cover:/^https:\/\//i.test(cv)?cv:"",external:true,community:true,glow:["#5fd6f5","#7c9cff","#9b8cff","#4ee0b5","#ffb35f","#ff7aa8"][parseInt(hash(url),36)%6]};
 }
 function parseCsv(t){
   const rows=[];let row=[],f="",q=false;
@@ -534,9 +558,11 @@ function ensureFb(){
 }
 async function fbPublish(v){
   const g=toGame(v);if(!g)throw new Error("bad");
+  let uid=null;try{const u=await ensureAuth();uid=(u&&u.uid)||null}catch{}
   const f=await ensureFb(),db=f.firestore(),ts=f.firestore.FieldValue.serverTimestamp(),ref=db.collection("community").doc(),b=db.batch();
-  b.set(ref,{name:g.name,tagline:g.tagline,genre:g.genre,by:g.by,url:g.url,cover:g.cover,created:ts});
-  b.set(db.collection("communityPrivate").doc(ref.id),{email:cut(v.email,120),url:g.url,created:ts});
+  const pub={name:g.name,tagline:g.tagline,genre:g.genre,by:g.by,url:g.url,cover:g.cover,gid:g.id,created:ts},priv={email:cut(v.email,120),url:g.url,created:ts};
+  if(uid){pub.owner=uid;priv.owner=uid}
+  b.set(ref,pub);b.set(db.collection("communityPrivate").doc(ref.id),priv);
   await b.commit();
 }
 async function loadCommunity(force){
@@ -545,7 +571,7 @@ async function loadCommunity(force){
   try{
     if(live()){
       const f=await ensureFb(),snap=await f.firestore().collection("community").orderBy("created","desc").limit(60).get();loadCommunity.t=Date.now();
-      list=snap.docs.map(d=>d.data()).filter(d=>d.hidden!==true).map(d=>toGame(d)).filter(Boolean);
+      list=snap.docs.map(d=>Object.assign({},d.data(),{_id:d.id})).filter(d=>d.hidden!==true).map(d=>toGame(d)).filter(Boolean);
       try{const cs=await f.firestore().collection("config").doc("app").get();if(cs.exists){const h=cs.data().hidden;hiddenIds=Array.isArray(h)?h.filter(x=>typeof x==="string").slice(0,100):[]}else hiddenIds=[];SV("hiddenIds",hiddenIds)}catch{}
     }else if(c.listUrl){
       const r=await fetch(c.listUrl,{cache:"no-store"});if(!r.ok)throw 0;
@@ -631,6 +657,93 @@ function setAna(v){SV("analytics",v);anaBtn();if(v==="yes")initAnalytics()}
 $("pyes").onclick=()=>{setAna("yes");closeOv()};
 $("pno").onclick=()=>{setAna("no");closeOv()};
 $("anbtn").onclick=()=>{setAna(LS("analytics",null)==="yes"?"no":"yes");ok()};
+
+/* ===== Create hub: Your games (edit, plays, delete) and Build games ===== */
+let authP=null,mineList=[],editing=null,delArm=null;
+function ensureAuth(){
+  return authP||(authP=(async()=>{
+    const f=await ensureFb();
+    if(typeof f.auth!=="function")await loadJs("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js");
+    const a=f.auth();
+    if(!a.currentUser)await new Promise(r=>{const un=a.onAuthStateChanged(()=>{if(typeof un==="function")un();r()});setTimeout(r,2500)});
+    if(!a.currentUser)await a.signInAnonymously();
+    return a.currentUser;
+  })().catch(e=>{authP=null;throw e}));
+}
+async function countStart(g){
+  if(!anaWanted())return;
+  try{
+    const f=await ensureFb(),seen=LS("seenGames",{}),first=!seen[g.id],FV=f.firestore.FieldValue;
+    await f.firestore().collection("stats").doc(g.id).set({starts:FV.increment(1),players:FV.increment(first?1:0)},{merge:true});
+    if(first){seen[g.id]=1;SV("seenGames",seen)}
+  }catch{}
+}
+function openHub(){$("hub").classList.add("on");$("hubmine").focus()}
+$("hubbuild").onclick=()=>{closeOv();openCreate()};
+$("hubmine").onclick=()=>openMine();
+$("hubclose").onclick=closeOv;
+$("mbuild").onclick=()=>{closeOv();openCreate()};
+$("mclose").onclick=()=>{closeOv();openHub()};
+const mineMsg=t=>{$("mlist").innerHTML='<div class="mut">'+esc(t)+'</div>'};
+async function openMine(){
+  closeOv();$("mine").classList.add("on");$("mclose").focus();
+  if(!live())return mineMsg("Your games needs an internet connection and is not available here.");
+  mineMsg("Loading your games...");
+  try{
+    const u=await ensureAuth();if(!u)throw new Error("no user");
+    const f=await ensureFb(),db=f.firestore();
+    const snap=await db.collection("community").where("owner","==",u.uid).limit(50).get();
+    mineList=snap.docs.map(d=>toGame(Object.assign({},d.data(),{_id:d.id}))).filter(Boolean);
+    await Promise.all(mineList.map(async g=>{try{const s=await db.collection("stats").doc(g.id).get();g.stats=s.exists?s.data():{starts:0,players:0}}catch{g.stats=null}}));
+    renderMine();
+  }catch{mineMsg("Your games is not available right now. Check your connection and try again.")}
+}
+function renderMine(){
+  const L=$("mlist");L.innerHTML="";delArm=null;
+  if(!mineList.length){mineMsg("You have not published a game on this device yet. Tap Build a new game to publish one.");return}
+  mineList.forEach(g=>{
+    const c=document.createElement("div");c.className="sc";
+    const st=g.stats?(g.stats.starts||0)+" plays · "+(g.stats.players||0)+" players":"counts not available";
+    c.innerHTML=`${g.cover?`<img src="${esc(g.cover)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="sinit" style="--c:${esc(g.glow)}">${esc((g.name||"?").charAt(0))}</span>`}<div><b>${esc(g.name)}</b><small>${esc(g.tagline)}</small><small>${esc(st)}${g.hidden?" · Hidden by Encounter":""}</small></div>`;
+    const w=document.createElement("div");w.className="sb";
+    const e=document.createElement("button");e.className="btn";e.textContent="Edit";e.onclick=()=>openEdit(g);
+    const d=document.createElement("button");d.className="btn alt";d.textContent="Delete";
+    d.onclick=()=>{if(delArm===g.id){doDelete(g)}else{delArm=g.id;d.textContent="Tap again to delete";setTimeout(()=>{if(delArm===g.id){delArm=null;d.textContent="Delete"}},4000)}};
+    w.appendChild(e);w.appendChild(d);c.appendChild(w);L.appendChild(c);
+  });
+  const n=document.createElement("div");n.className="mut";n.textContent="Plays are counted only from players who allowed usage counts. Your games are tied to this device. If you clear the browser data you lose access to edit them.";L.appendChild(n);
+}
+async function openEdit(g){
+  editing=g;$("emsg").textContent="";
+  $("ename").value=g.name;$("etag").value=g.tagline;$("egenre").value=g.genre;$("eby").value=g.by;$("elink").value=g.url;$("ecover").value=g.cover||"";$("eemail").value="";
+  closeOv();$("edit").classList.add("on");$("esave").focus();
+  try{const f=await ensureFb(),s=await f.firestore().collection("communityPrivate").doc(g.docId).get();if(s.exists)$("eemail").value=s.data().email||""}catch{}
+}
+$("esave").onclick=async()=>{
+  const v=id=>$(id).value.trim(),m=$("emsg");
+  const d={name:v("ename"),tagline:v("etag"),genre:v("egenre"),by:v("eby"),url:v("elink"),cover:v("ecover")},mail=v("eemail");
+  if(!d.name||!d.tagline||!d.genre||!d.by)return m.textContent="Fill in the game name, description, genre and your name.";
+  if(!/^\S+@\S+\.\S+$/.test(mail))return m.textContent="Enter a valid contact email.";
+  if(!/^https:\/\/\S+$/.test(d.url)||!okUrl(d.url))return m.textContent="The game link must start with https:// and be on its own address.";
+  if(d.cover&&!/^https:\/\/\S+$/.test(d.cover))return m.textContent="The cover link must start with https://";
+  try{
+    const f=await ensureFb(),db=f.firestore(),b=db.batch();
+    b.update(db.collection("community").doc(editing.docId),{name:cut(d.name,40),tagline:cut(d.tagline,90),genre:cut(d.genre,24),by:cut(d.by,30),url:d.url,cover:d.cover});
+    b.update(db.collection("communityPrivate").doc(editing.docId),{email:cut(mail,120),url:d.url});
+    await b.commit();
+  }catch{return m.textContent="Could not save. Check your connection and try again."}
+  ok();toast("Saved.");loadCommunity(true);openMine();
+};
+$("ecancel").onclick=()=>{closeOv();openMine()};
+async function doDelete(g){
+  try{
+    const f=await ensureFb(),db=f.firestore();
+    try{await db.collection("communityPrivate").doc(g.docId).delete()}catch{}
+    await db.collection("community").doc(g.docId).delete();
+  }catch{return toast("Could not delete. Check your connection and try again.")}
+  mine=mine.filter(x=>x.id!==g.id);SV("communityMine",mine);community=community.filter(x=>x.id!==g.id);buildItems();
+  ok();toast("Deleted.");loadCommunity(true);openMine();
+}
 mergeCommunity(LS("community",[]));
 
 /* ===== Controller test screen and performance test ===== */
