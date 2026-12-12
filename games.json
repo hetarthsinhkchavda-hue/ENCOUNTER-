@@ -1,6 +1,6 @@
 {
   "name": "Encounter",
-  "build": 24,
+  "build": 26,
   "games": [
     {
       "id": "drift-king",
@@ -85,5 +85,6 @@
       "email": ""
     }
   },
-  "analytics": true
+  "analytics": true,
+  "wallpaper": "wallpaper.jpg"
 }
