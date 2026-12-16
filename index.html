@@ -153,6 +153,16 @@ html.lite #wall{animation:none}
 html.lite #hero,html.lite #hero2{filter:none;transition:none;transform:none}
 html.lite .bg,html.lite .tile{transition:none}
 html.lite .lbar i{animation-duration:.01s}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid2 .btn{white-space:normal;line-height:1.2;text-align:center}
+.tile.gear .name{display:block;position:absolute;left:0;right:0;bottom:8%;padding:0;background:none;text-align:center;font:600 clamp(10px,calc(var(--s)*.085),20px) 'Chakra Petch',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.tile.gear.sel .name{color:var(--text)}
+@keyframes sheetIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.ov.on .sheet{animation:sheetIn .28s cubic-bezier(.2,.9,.2,1)}
+#ssearch{position:sticky;top:0;z-index:3;background:var(--ink);box-shadow:0 10px 12px -10px #000}
+@media (pointer:coarse){.btn,.play{min-height:44px}}
+@media (prefers-reduced-motion:reduce){#wall{animation:none}#hero,#hero2{transition:none;transform:none}.lbar i{animation-duration:.01s}.ov.on .sheet{animation:none}}
+html.lite .ov.on .sheet{animation:none}
 </style>
 </head>
 <body>
@@ -165,13 +175,17 @@ html.lite .lbar i{animation-duration:.01s}
 <div class="ov" id="settings"><div class="sheet" role="dialog" aria-label="Settings">
   <h2>Settings</h2>
   <button class="btn alt" id="sacct" hidden>Sign in / Create account</button>
+  <h3>Display</h3>
   <label>Brightness<input type="range" id="bright" min="30" max="100" value="100"></label>
-  <div class="chip" id="ver"></div>
-  <div class="row"><button class="btn alt" id="lite">Performance mode: Off</button><button class="btn alt" id="fs">Fullscreen</button></div>
-  <div class="row"><button class="btn alt" id="padbtn">Controller</button><button class="btn alt" id="perfbtn">Performance test</button></div>
+  <div class="grid2"><button class="btn alt" id="lite">Performance mode: Off</button><button class="btn alt" id="fs">Fullscreen</button></div>
+  <h3>Sound and controls</h3>
+  <div class="grid2"><button class="btn alt" id="snd">Sound: On</button><button class="btn alt" id="padbtn">Controller</button><button class="btn alt" id="perfbtn">Performance test</button></div>
   <div class="chip" id="perfout" hidden></div>
-  <div class="row"><button class="btn alt" id="reportbtn">Report a game</button><button class="btn alt" id="contactbtn">Contact us</button><button class="btn alt" id="anbtn" hidden>Usage counts: Off</button></div>
-  <div class="row"><button class="btn" id="upd">Check for updates</button><button class="btn alt" id="snd">Sound: On</button><button class="btn alt" id="close">Close</button></div>
+  <h3>Help and privacy</h3>
+  <div class="grid2"><button class="btn alt" id="reportbtn">Report a game</button><button class="btn alt" id="contactbtn">Contact us</button><button class="btn alt" id="anbtn" hidden>Usage counts: Off</button></div>
+  <h3>About</h3>
+  <div class="chip" id="ver"></div>
+  <div class="grid2"><button class="btn" id="upd">Check for updates</button><button class="btn alt" id="close">Close</button></div>
 </div></div>
 <div class="ov" id="store"><div class="sheet wide" role="dialog" aria-label="Store"><h2>Store</h2><input type="search" id="ssearch" placeholder="Search games" aria-label="Search games"><div id="slist"></div><div class="row"><button class="btn alt" id="sclose">Close</button></div></div></div>
 <div class="ov" id="acct"><div class="sheet" role="dialog" aria-label="Account"><h2 id="atitle">Account</h2><div class="chip" id="amode"></div><p id="who"></p>
@@ -480,7 +494,7 @@ function renderStore(focusId){
   const card=g=>{
     const i=inLib(g),pl=plays(g),c=document.createElement("div"),cv=window.EMBED?EMBED.files[g.cover]:g.cover;
     c.className="sc";
-    c.innerHTML=`${g.cover?`<img src="${esc(cv)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="sinit" style="--c:${esc(g.glow||"#173a68")}">${esc((g.name||"?").charAt(0))}</span>`}<div><b>${esc(g.name)}</b><small>${esc(g.tagline)}</small>${showIds?`<small>ID: ${esc(g.id)}</small>`:""}<small>${esc(g.genre)} · ${esc(g.players)}${g.by?" · by "+esc(g.by):""}${g.type&&g.type!=="web"?" · Native app":""}${pl>=60?" · "+fmt(pl):""}</small></div>`;
+    c.innerHTML=`${g.cover?`<img src="${esc(cv)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="sinit" style="--c:${esc(g.glow||"#173a68")}">${esc((g.name||"?").charAt(0))}</span>`}<div><b>${esc(g.name)}</b><small>${esc(g.tagline)}</small>${showIds?`<small>ID: ${esc(g.id)}</small>`:""}<small>${esc(g.genre)} · ${esc(g.players)}${g.by?" · by "+esc(g.by):""}${g.type&&g.type!=="web"?" · Native app":""}${pl>=60?" · "+fmt(pl):""}</small></div>`;
     const b=document.createElement("button");b.dataset.id=g.id;b.className="btn"+(i?" alt":"");b.textContent=i?"Remove":"Add to library";
     b.onclick=()=>{const a=new Set(lib||M.games.map(x=>x.id));i?a.delete(g.id):a.add(g.id);setLib([...a]);toast(g.name+(i?" removed from your library.":" added to your library."));buildItems();renderStore(g.id)};
     const w=document.createElement("div");w.className="sb";w.appendChild(b);
@@ -490,6 +504,7 @@ function renderStore(focusId){
   const a=byPlays(M.games).filter(g=>match(g)&&!isHidden(g)),b2=byPlays(community).filter(g=>match(g)&&!isHidden(g));
   a.forEach(card);
   if(b2.length){const h=document.createElement("div");h.className="sh";h.innerHTML="<b>Community games</b><small>Made by other people and not checked by Encounter. They run in a protected box. Report anything wrong.</small>";L.appendChild(h);b2.forEach(card)}
+  if(!b2.length&&!q&&(live()||CR().listUrl)){const h=document.createElement("div");h.className="sh";h.innerHTML=commLoading?"<b>Community games</b><small>Loading...</small>":"<b>Community games</b><small>No community games yet. Be the first: open Create, then Build games.</small>";L.appendChild(h)}
   if(!a.length&&!b2.length){const m=document.createElement("div");m.className="sc soon";m.innerHTML="<div><b>No games found</b><small>Try another word.</small></div>";L.appendChild(m)}
   if(focusId){const f=L.querySelector('[data-id="'+CSS.escape(focusId)+'"]');f&&f.focus()}
 }
@@ -560,6 +575,7 @@ const cut=(x,n)=>String(x==null?"":x).trim().slice(0,n);
 const hash=x=>{let h=5381;for(let i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return h.toString(36)};
 const okUrl=u=>{try{const o=new URL(u);return o.origin!==location.origin&&(o.protocol==="https:"||(location.hostname==="localhost"&&o.hostname==="localhost"))}catch{return false}};
 let community=[],mine=LS("communityMine",[]),hiddenIds=LS("hiddenIds",[]),hiddenNames=LS("hiddenNames",[]);
+let commLoading=false;
 const showIds=/[?&]ids=1(&|$)/.test(location.search);
 const isHidden=g=>hiddenIds.includes(g.id)||(!!g.community&&hiddenNames.includes(String(g.name||"").trim().toLowerCase()));
 function toGame(r){
@@ -595,6 +611,7 @@ async function fbPublish(v){
 async function loadCommunity(force){
   const c=CR();let list=null;
   if(live()&&!force&&Date.now()-(loadCommunity.t||0)<120000){mergeCommunity(LS("community",[]));buildItems();return}
+  commLoading=live();if(commLoading&&$("store").classList.contains("on"))renderStore();
   try{
     if(live()){
       const f=await ensureFb(),snap=await f.firestore().collection("community").orderBy("created","desc").limit(60).get();loadCommunity.t=Date.now();
@@ -615,7 +632,7 @@ async function loadCommunity(force){
     }
     if(list){SV("community",list);mergeCommunity(list)}else mergeCommunity(LS("community",[]));
   }catch{mergeCommunity(LS("community",[]))}
-  buildItems();if($("store").classList.contains("on"))renderStore();
+  commLoading=false;buildItems();if($("store").classList.contains("on"))renderStore();
 }
 async function sendForm(url,data){const fd=new FormData();for(const k in data)fd.append(k,data[k]);await fetch(url,{method:"POST",mode:"no-cors",body:fd})}
 function openCreate(){$("crmsg").textContent="";clearLinkErr();$("create").classList.add("on");$("crguide").focus()}
@@ -740,7 +757,7 @@ function renderMine(){
   mineList.forEach(g=>{
     const c=document.createElement("div");c.className="sc";
     const st=g.stats?(g.stats.starts||0)+" plays · "+(g.stats.players||0)+" players":"counts not available";
-    c.innerHTML=`${g.cover?`<img src="${esc(g.cover)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="sinit" style="--c:${esc(g.glow)}">${esc((g.name||"?").charAt(0))}</span>`}<div><b>${esc(g.name)}</b><small>${esc(g.tagline)}</small><small>${esc(st)}${g.hidden?" · Hidden by Encounter":""}</small></div>`;
+    c.innerHTML=`${g.cover?`<img src="${esc(g.cover)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="sinit" style="--c:${esc(g.glow)}">${esc((g.name||"?").charAt(0))}</span>`}<div><b>${esc(g.name)}</b><small>${esc(g.tagline)}</small><small>${esc(st)}${g.hidden?" · Hidden by Encounter":""}</small></div>`;
     const w=document.createElement("div");w.className="sb";
     const e=document.createElement("button");e.className="btn";e.textContent="Edit";e.onclick=()=>openEdit(g);
     const d=document.createElement("button");d.className="btn alt";d.textContent="Delete";
@@ -783,6 +800,10 @@ async function doDelete(g){
 mergeCommunity(LS("community",[]));
 
 /* ===== Controller test screen and performance test ===== */
+const HINTS={touch:'<span><b>Tap</b>Choose</span><span><b>Tap again</b>Open</span>',key:'<span><b>◀ ▶</b>Browse</span><span><b>Enter</b>Open</span><span><b>Esc</b>Back</span>',pad:'<span><b>◀ ▶</b>Browse</span><span><b>A</b>Play</span><span><b>Select+Start</b>Exit game</span>'};
+const baseHints=matchMedia("(pointer:coarse)").matches?"touch":"key";
+function setHints(m){const f=document.querySelector("footer");if(f&&f.dataset.m!==m){f.dataset.m=m;f.innerHTML=HINTS[m]}}
+setHints(baseHints);
 const PADN=["A","B","X","Y","LB","RB","LT","RT","Select","Start","L3","R3","Up","Down","Left","Right","Home"];
 const getPad=()=>{try{return[...(navigator.getGamepads?navigator.getGamepads():[])].find(Boolean)||null}catch{return null}};
 const padOpen=()=>$("padscreen").classList.contains("on");
@@ -842,7 +863,7 @@ if(navigator.getBattery)navigator.getBattery().then(b=>{const u=()=>$("bat").tex
 let prev={},lastMove=0;
 function poll(){
   const p=[...(navigator.getGamepads?navigator.getGamepads():[])].find(Boolean);
-  $("pad").textContent=p?"Controller connected":"No controller";
+  $("pad").hidden=!p;$("pad").textContent=p?"Controller connected":"";{const c=!!p;if(poll.c!==c){poll.c=c;setHints(c?"pad":baseHints)}}
   if(p){
     const b=i=>p.buttons[i]&&p.buttons[i].pressed,x=p.axes[0]||0,y=p.axes[1]||0,now=performance.now();
     const inSet=!!ovOpen(),inGame=$("player").classList.contains("on");
